@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import "./AgendamentoModal.css"; // CSS para o modal
 
 const formatDateTimeForInput = (isoString) => {
@@ -31,6 +31,14 @@ const AgendamentoModal = ({
   error,
   success,
 }) => {
+  // Serviços em ordem alfabética (A a Z, ignorando acento e maiúscula) só para a lista de escolha
+  const servicosOrdenados = useMemo(
+    () =>
+      [...(servicosCadastrados || [])].sort((a, b) =>
+        String(a.nome).localeCompare(String(b.nome), "pt-BR", { sensitivity: "base" }),
+      ),
+    [servicosCadastrados],
+  );
   const [formClienteNome, setFormClienteNome] = useState("");
   const [servicosSelecionados, setServicosSelecionados] = useState([]); // Lista de serviços do agendamento
   const [servicoSelecionadoId, setServicoSelecionadoId] = useState(""); // Valor atual do dropdown
@@ -180,7 +188,7 @@ const AgendamentoModal = ({
                 disabled={loading}
               >
                 <option value="">Selecione um serviço</option>
-                {servicosCadastrados.map((serv) => (
+                {servicosOrdenados.map((serv) => (
                   <option key={serv.id} value={serv.id}>
                     {serv.nome}
                   </option>
