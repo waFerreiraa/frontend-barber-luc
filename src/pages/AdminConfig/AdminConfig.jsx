@@ -12,7 +12,7 @@ const AdminConfig = ({ onConfigSave, usuario }) => {
     const [selectedEmpresa, setSelectedEmpresa] = useState(null);
     const [currentConfig, setCurrentConfig] = useState({
         nome_exibicao: '',
-        cor_primaria: '#ff9800',
+        cor_primaria: '#c9a66b',
         cor_secundaria: '#222222',
         logo_url: '',
         layout_tipo: 'barbearia',
@@ -44,7 +44,7 @@ const AdminConfig = ({ onConfigSave, usuario }) => {
         setCurrentConfig({
             empresa_id: empresa.id,
             nome_exibicao: empresa.configuracoes?.nome_exibicao || empresa.nome,
-            cor_primaria: empresa.configuracoes?.cor_primaria || '#ff9800',
+            cor_primaria: empresa.configuracoes?.cor_primaria || '#c9a66b',
             cor_secundaria: empresa.configuracoes?.cor_secundaria || '#222222',
             logo_url: empresa.configuracoes?.logo_url || '',
             layout_tipo: empresa.configuracoes?.layout_tipo || 'barbearia',

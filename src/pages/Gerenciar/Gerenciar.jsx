@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ThemeContext } from "../../contexts/ThemeContext";
 import {
     fetchTiposServicos,
@@ -12,9 +13,11 @@ import Logo from "../../assets/penteado.png";
 import Lucao from "../../assets/LucaoLogo.png";
 import EditServicoModal from './EditServicoModal'; // Importar o novo modal
 import DeleteConfirmationModal from './DeleteConfirmationModal'; // Importar o novo modal
+import ProdutosCard from './ProdutosCard';
 import Card from '../../components/Card';
 import { toast } from 'react-toastify';
 import { FaEdit, FaTrash, FaEye, FaEyeSlash } from 'react-icons/fa'; // Importar ícones
+import { abasCadastrosDoPerfil } from './abasCadastros';
 import './Gerenciar.css';
 
 const Gerenciar = ({ usuario }) => {
@@ -48,8 +51,16 @@ const Gerenciar = ({ usuario }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false); // Estado para controlar a visibilidade do modal de exclusão
     const [currentServicoToEdit, setCurrentServicoToEdit] = useState(null); // Estado para o serviço sendo editado
     const [servicoToDelete, setServicoToDelete] = useState(null); // Estado para o serviço a ser excluído
-    const [visibleForm, setVisibleForm] = useState(null); // 'company', 'collaborator', 'service'
     const [showPassword, setShowPassword] = useState(false);
+
+    // Submenu do Cadastros: cada perfil só vê as partes que pode usar
+    const [searchParams, setSearchParams] = useSearchParams();
+    const ehDono = usuario?.tipo_usuario === 'dono';
+    const ehAdminOuDono = ehDono || usuario?.tipo_usuario === 'admin';
+    const abas = abasCadastrosDoPerfil(usuario?.tipo_usuario);
+    const abaPedida = searchParams.get('aba');
+    const aba = abas.some((a) => a.id === abaPedida) ? abaPedida : abas[0].id;
+    const trocarAba = (id) => setSearchParams({ aba: id }, { replace: true });
 
     const loadData = useCallback(async () => {
         try {
@@ -82,7 +93,6 @@ const Gerenciar = ({ usuario }) => {
             await createTipoServico(servico);
             toast.success('Serviço adicionado!');
             setNomeServico(''); setValorServico(''); setDuracaoServico('');
-            setVisibleForm(null); // Fecha o formulário
             loadData(); // Recarrega a lista
         } catch (err) {
             toast.error(err.message);
@@ -107,7 +117,6 @@ const Gerenciar = ({ usuario }) => {
             await createInitialUserAndCompany(novoUsuario);
             toast.success(`Empresa "${novoUsuario.empresa_nome}" e admin "${novoUsuario.nome}" criados com sucesso!`);
             setNovoUsuario({ empresa_nome: '', nome: '', email: '', senha: '' });
-            setVisibleForm(null); // Fecha o formulário
         } catch (err) {
             toast.error(err.message || 'Erro ao criar usuário.');
         } finally {
@@ -138,7 +147,6 @@ const Gerenciar = ({ usuario }) => {
             await createCollaborator({ ...novoColaborador, percentual_comissao: percentual });
             toast.success(`Colaborador "${novoColaborador.nome}" criado com sucesso!`);
             setNovoColaborador({ nome: '', email: '', senha: '', tipo_usuario: 'colaborador', percentual_comissao: '' });
-            setVisibleForm(null); // Fecha o formulário
         } catch (err) {
             toast.error(err.message || 'Erro ao criar colaborador.');
         } finally {
@@ -216,30 +224,29 @@ const Gerenciar = ({ usuario }) => {
 
     const content = (
         <>
-            {isSalao ? <h2>Gerenciar Cadastros</h2> : <h1>Gerenciar Cadastros</h1>}
-            
-            {/* Botões de Ação para abrir os formulários */}
-            <div className="gerenciar-action-buttons">
-                {usuario?.tipo_usuario === 'dono' && (
-                    <button className="button" onClick={() => setVisibleForm(visibleForm === 'company' ? null : 'company')}>
-                        {visibleForm === 'company' ? 'Fechar Formulário' : '+ Nova Empresa'}
-                    </button>
-                )}
-                {isAdmin && (
-                    <button className="button" onClick={() => setVisibleForm(visibleForm === 'collaborator' ? null : 'collaborator')}>
-                        {visibleForm === 'collaborator' ? 'Fechar Formulário' : '+ Novo Colaborador'}
-                    </button>
-                )}
-                {isAdmin && (
-                    <button className="button" onClick={() => setVisibleForm(visibleForm === 'service' ? null : 'service')}>
-                        {visibleForm === 'service' ? 'Fechar Formulário' : '+ Novo Serviço'}
-                    </button>
-                )}
-            </div>
-            
+            {isSalao ? <h2>Cadastros</h2> : <h1>Cadastros</h1>}
+
+            {abas.length > 1 && (
+                <div className="cadastros-abas" role="tablist" aria-label="O que você quer cadastrar">
+                    {abas.map((item) => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={aba === item.id}
+                            className={`cadastros-aba ${aba === item.id ? 'active' : ''}`}
+                            onClick={() => trocarAba(item.id)}
+                        >
+                            {item.icone}
+                            <span>{item.rotulo}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+
             <div className="grid-container">
                 {/* Formulário de criação de usuário (apenas para 'dono') */}
-                {visibleForm === 'company' && usuario?.tipo_usuario === 'dono' && (
+                {aba === 'empresa' && ehDono && (
                     <Card className="gerenciar-card">
                         <h3>Criar Nova Empresa e Admin</h3>
                         <form onSubmit={handleCreateUser}>
@@ -290,7 +297,7 @@ const Gerenciar = ({ usuario }) => {
                 )}
 
                 {/* Formulário de criação de colaborador (para 'admin' e 'dono') */}
-                {visibleForm === 'collaborator' && isAdmin && (
+                {aba === 'colaboradores' && ehAdminOuDono && (
                     <Card className="gerenciar-card">
                         <h3>Adicionar Novo Colaborador</h3>
                         <form onSubmit={handleCreateCollaborator}>
@@ -352,8 +359,17 @@ const Gerenciar = ({ usuario }) => {
                     </Card>
                 )}
 
+                {aba === 'colaboradores' && ehAdminOuDono && (
+                    <Card className="gerenciar-card">
+                        <h4>Quem já está na equipe</h4>
+                        <p className="cadastros-dica">
+                            Para ver as vendas de cada um e ajustar a porcentagem, abra a tela <Link to="/equipe">Equipe</Link>.
+                        </p>
+                    </Card>
+                )}
+
                 {/* Card de Serviços, visível para admin e dono */}
-                {visibleForm === 'service' && isAdmin && (
+                {aba === 'servicos' && ehAdminOuDono && (
                     <Card className="gerenciar-card">
                         <h3>Adicionar Novo Serviço</h3>
                         <form onSubmit={handleAddServico}>
@@ -377,6 +393,7 @@ const Gerenciar = ({ usuario }) => {
                 )}
 
                 {/* Lista de serviços visível para todos, mas com ações apenas para admin/dono */}
+                {aba === 'servicos' && (
                 <Card className="gerenciar-card">
                 <h4>Serviços Cadastrados</h4>
                 <ul className="gerenciar-servicos-list">
@@ -406,6 +423,10 @@ const Gerenciar = ({ usuario }) => {
                     ))}
                 </ul>
             </Card>
+                )}
+
+            {/* Vitrine de produtos com estoque: só o dono cadastra */}
+            {aba === 'produtos' && ehDono && <ProdutosCard />}
             </div>
         </>
     );

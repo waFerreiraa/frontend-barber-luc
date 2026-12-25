@@ -3,12 +3,12 @@ import { toast } from 'react-toastify';
 import Card from '../../components/Card';
 import { alterarMinhaSenha, alterarMeuEmail } from '../../services/api.js'; 
 import '../Gerenciar/Gerenciar.css'; // Reutilizando estilos do Gerenciar para consistência
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaEye, FaEyeSlash, FaMoon, FaSun } from 'react-icons/fa';
 
 import { ThemeContext } from "../../contexts/ThemeContext";
 
 const Configuracoes = () => {
-    const { tema } = useContext(ThemeContext);
+    const { tema, modo, setModo } = useContext(ThemeContext);
     const isSalao = tema === 'salao';
 
     const [senhaForm, setSenhaForm] = useState({
@@ -94,6 +94,34 @@ const Configuracoes = () => {
             {isSalao ? <h2>Configurações da Conta</h2> : <h1>Configurações da Conta</h1>}
 
             <div className="grid-container">
+                {/* Aparência: o salão já é claro, então a escolha só aparece na barbearia */}
+                {!isSalao && (
+                    <Card className="gerenciar-card">
+                        <h3>Aparência</h3>
+                        <p className="aparencia-texto">Escolha como o sistema aparece para você neste aparelho.</p>
+                        <div className="aparencia-opcoes" role="radiogroup" aria-label="Aparência do sistema">
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked={modo === 'escuro'}
+                                className={`aparencia-opcao ${modo === 'escuro' ? 'active' : ''}`}
+                                onClick={() => setModo('escuro')}
+                            >
+                                <FaMoon aria-hidden="true" /> Escuro
+                            </button>
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked={modo === 'claro'}
+                                className={`aparencia-opcao ${modo === 'claro' ? 'active' : ''}`}
+                                onClick={() => setModo('claro')}
+                            >
+                                <FaSun aria-hidden="true" /> Claro
+                            </button>
+                        </div>
+                    </Card>
+                )}
+
                 {/* Card para alteração de senha */}
                 <Card className="gerenciar-card">
                     <h3>Alterar Senha</h3>

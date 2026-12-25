@@ -1,0 +1,100 @@
+/* Peso 500 da fonte Poppins (o index.html só carrega 400, 600 e 700) */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap');
+
+/* Visual do salão: texto mais suave e pesos de fonte mais leves.
+   Escala de 3 pesos (400 texto, 500 nomes e rótulos, 600 títulos e valores); nada acima de 600. */
+body.theme-salao {
+  --text-color: #4b423d;     /* marrom-grafite suave (antes #2f2a28, quase preto) */
+  --text-strong: #3b332f;    /* só para títulos e valores */
+}
+
+body.theme-salao :is(strong, b) { font-weight: 600; }
+body.theme-salao :is(h1, h2, h3, h4) { font-weight: 600; }
+
+body.theme-salao .sidebar-empresa { font-weight: 500; }
+body.theme-salao .sidebar-avatar { font-weight: 500; }
+body.theme-salao .sidebar-section-title { font-weight: 600; }
+body.theme-salao h1,
+body.theme-salao h3 { font-weight: 600; }
+body.theme-salao .form-group label { font-weight: 500; }
+body.theme-salao .button { font-weight: 500; }
+body.theme-salao .empresas-list li.selected { font-weight: 600; }
+body.theme-salao .agenda-header-text { font-weight: 500; }
+body.theme-salao .button { font-weight: 500; }
+body.theme-salao .agenda-form .form-group label { font-weight: 500; }
+body.theme-salao .agenda-card-hora { font-weight: 600; }
+body.theme-salao .agenda-card-cliente { font-weight: 500; }
+body.theme-salao .agenda-status { font-weight: 600; }
+body.theme-salao .calendario-titulo { font-weight: 600; }
+body.theme-salao .calendario-dia-semana { font-weight: 500; }
+body.theme-salao .calendario-celula.hoje .calendario-numero { font-weight: 600; }
+body.theme-salao .calendario-celula.selecionado .calendario-numero { font-weight: 600; }
+body.theme-salao .agendamento-modal-content .agenda-form label { font-weight: 500; }
+body.theme-salao .resumo-titulo h1 { font-weight: 600; }
+body.theme-salao .resumo-valor { font-weight: 600; }
+body.theme-salao .resumo-pagamento-linha strong { font-weight: 600; }
+body.theme-salao .equipe-periodo { font-weight: 500; }
+body.theme-salao .equipe-avatar { font-weight: 600; }
+body.theme-salao .equipe-tipo { font-weight: 500; }
+body.theme-salao .equipe-numeros dd { font-weight: 500; }
+body.theme-salao .delete-modal-content .warning-text { font-weight: 500; }
+body.theme-salao .gerenciar-card h3,
+body.theme-salao .gerenciar-card h4 { font-weight: 600; }
+body.theme-salao .button { font-weight: 600; }
+body.theme-salao .gerenciar-servico-name { font-weight: 500; }
+body.theme-salao .cadastros-aba { font-weight: 500; }
+body.theme-salao .cadastros-dica a { font-weight: 500; }
+body.theme-salao .aparencia-opcao { font-weight: 500; }
+body.theme-salao .produtos-nome { font-weight: 500; }
+body.theme-salao .produtos-preco { font-weight: 600; }
+body.theme-salao .historico-filtro-button { font-weight: 500; }
+body.theme-salao .historico-client { font-weight: 600; }
+body.theme-salao .historico-total { font-weight: 600; }
+body.theme-salao .historico-details-title { font-weight: 600; }
+body.theme-salao .historico-venda-horario { font-weight: 600; }
+body.theme-salao .historico-venda-cliente-nome { font-weight: 500; }
+body.theme-salao .historico-venda-valor { font-weight: 600; }
+body.theme-salao .recibo-cabecalho dd { font-weight: 500; }
+body.theme-salao .recibo-linha-qtd { font-weight: 600; }
+body.theme-salao .login-form h2 { font-weight: 600; }
+body.theme-salao .login-form button[type="submit"] { font-weight: 500; }
+body.theme-salao .rv-header-text { font-weight: 600; }
+body.theme-salao .rv-tab-item { font-weight: 500; }
+body.theme-salao .rv-client-section h3,
+body.theme-salao .rv-services-section h3,
+body.theme-salao .rv-itens-adicionados h3,
+body.theme-salao .rv-payment-method-section h3 { font-weight: 600; }
+body.theme-salao .rv-service-name { font-weight: 500; }
+body.theme-salao .rv-service-price { font-weight: 600; }
+body.theme-salao .rv-item-nome { font-weight: 500; }
+body.theme-salao .rv-item-valor { font-weight: 600; }
+body.theme-salao .rv-total-label { font-weight: 600; }
+body.theme-salao .rv-total-valor { font-weight: 600; }
+body.theme-salao .rv-submit-button { font-weight: 600; }
+body.theme-salao .rv-message { font-weight: 500; }
+body.theme-salao .rv-service-qtd { font-weight: 600; }
+body.theme-salao .rv-pagamento-opcao { font-weight: 500; }
+body.theme-salao .rv-tab-contagem { font-weight: 600; }
+@media (min-width: 1100px) {
+  body.theme-salao .agenda-titulo-pc h1 { font-weight: 600; }
+  body.theme-salao .rv-container.historico-pagina .rv-header-text { font-weight: 500; }
+  body.theme-salao .historico-pagina .historico-resumo-valor { font-weight: 600; }
+  body.theme-salao .venda-pagina .rv-header-text { font-weight: 500; }
+}
+
+/* Títulos e valores um passo mais escuros que o texto corrido, sem chegar ao preto */
+body.theme-salao :is(h1, h2, h3, h4),
+body.theme-salao .resumo-valor,
+body.theme-salao .historico-resumo-valor,
+body.theme-salao .rv-item-valor,
+body.theme-salao .rv-finalizar-resumo strong { color: var(--text-strong); }
+
+/* Ícone de adicionar: cor da marca, menor e sem peso de preto */
+body.theme-salao .rv-add-button { color: var(--cor-primaria); font-size: 1.15rem; }
+body.theme-salao .rv-item-nome,
+body.theme-salao .rv-service-name { color: var(--text-color); }
+
+/* Faixa branca atrás do total do Histórico no computador (a regra do salão vencia a do computador) */
+@media (min-width: 1100px) {
+  body.theme-salao .historico-pagina .historico-resumo { background: none; border: none; }
+}

@@ -193,8 +193,8 @@ const Equipe = () => {
       {!loading && equipe.length === 0 && (
         <div className="equipe-vazio">
           <strong>Nenhum colaborador cadastrado ainda.</strong>
-          <p>Cadastre o primeiro em Gerenciar para acompanhar vendas e porcentagem aqui.</p>
-          <Link to="/gerenciar" className="button">Cadastrar colaborador</Link>
+          <p>Cadastre o primeiro em Cadastros para acompanhar vendas e porcentagem aqui.</p>
+          <Link to="/cadastros?aba=colaboradores" className="button">Cadastrar colaborador</Link>
         </div>
       )}
 

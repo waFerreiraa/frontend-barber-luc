@@ -1,0 +1,103 @@
+/* Vitrine de produtos (Gerenciar) */
+.produtos-ajuda {
+  font-size: 0.9rem;
+  opacity: 0.75;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.produtos-form {
+  margin-bottom: 1.5rem;
+}
+
+.produtos-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.produtos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.produtos-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.produtos-item-edicao {
+  display: block;
+}
+
+.produtos-detalhes {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.produtos-nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.produtos-preco {
+  color: var(--cor-primaria, #c9a66b);
+  font-weight: 600;
+}
+
+.produtos-estoque {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.produtos-estoque.zerado {
+  color: #ff6b6b;
+  opacity: 1;
+}
+
+.produtos-vazio {
+  opacity: 0.7;
+}
+
+.produtos-acoes {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  margin-top: 0.75rem;
+}
+
+.produtos-item > .produtos-acoes {
+  margin-top: 0;
+}
+
+.produtos-botao-claro,
+.produtos-botao-perigo {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #444);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.produtos-botao-perigo {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+}
+
+@media (max-width: 480px) {
+  .produtos-item:not(.produtos-item-edicao) {
+    flex-wrap: wrap;
+  }
+}

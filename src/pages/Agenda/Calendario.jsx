@@ -58,6 +58,12 @@ const Calendario = ({ agendamentos, selectedDate, onSelectDate }) => {
     setMesAtual(new Date(ano, mes + 1, 1));
   };
 
+  const irParaHoje = () => {
+    const hoje = new Date();
+    setMesAtual(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+    onSelectDate(hoje);
+  };
+
   return (
     <div className="calendario">
       <div className="calendario-header">
@@ -79,6 +85,9 @@ const Calendario = ({ agendamentos, selectedDate, onSelectDate }) => {
           aria-label="Próximo mês"
         >
           <FaChevronRight />
+        </button>
+        <button type="button" className="calendario-hoje" onClick={irParaHoje}>
+          Hoje
         </button>
       </div>
 

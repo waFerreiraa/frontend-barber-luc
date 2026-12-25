@@ -1,0 +1,125 @@
+/* Modo claro da barbearia: fundo branco quente com dourado.
+   Só vale para o visual de barbearia (o salão já é claro) e é escolha de cada pessoa. */
+body.theme-barbearia.modo-claro {
+  --bg-color: #f6f1e8;
+  --surface-color: #ffffff;
+  --primary-color: #1f1b16;
+  --text-color: #26211b;
+  --border-color: #e2d8c6;
+  --input-bg-color: #f3ede2;
+  --button-text-color: #ffffff;
+  --button-hover-color: #775716;
+  --cor-primaria: #8f6a1f; /* dourado escuro: texto dourado legível sobre branco */
+  --cor-secundaria: #efe6d4;
+  color-scheme: light;
+}
+
+
+/* ---------- Cartões, formulários e botões gerais ---------- */
+body.theme-barbearia.modo-claro .card,
+body.theme-barbearia.modo-claro .gerenciar-card { background-color: var(--surface-color); border: 1px solid var(--border-color); color: var(--text-color); box-shadow: 0 1px 3px rgba(60, 45, 20, 0.08); }
+body.theme-barbearia.modo-claro .card:hover { box-shadow: 0 4px 12px rgba(60, 45, 20, 0.12); }
+body.theme-barbearia.modo-claro .gerenciar-container { background-color: var(--bg-color); color: var(--text-color); }
+body.theme-barbearia.modo-claro .gerenciar-container h1,
+body.theme-barbearia.modo-claro .gerenciar-container h2 { color: var(--text-color); }
+body.theme-barbearia.modo-claro .form-group label { color: var(--text-color); }
+body.theme-barbearia.modo-claro .form-group input,
+body.theme-barbearia.modo-claro .form-group select,
+body.theme-barbearia.modo-claro .form-group textarea { background-color: var(--input-bg-color); border-color: var(--border-color); color: var(--text-color); }
+body.theme-barbearia.modo-claro .form-group input:focus,
+body.theme-barbearia.modo-claro .form-group select:focus,
+body.theme-barbearia.modo-claro .form-group textarea:focus { background-color: var(--surface-color); border-color: var(--cor-primaria); }
+body.theme-barbearia.modo-claro .gerenciar-servico-item { background-color: var(--input-bg-color); }
+body.theme-barbearia.modo-claro .gerenciar-servico-item:hover { background-color: #ebe2d0; }
+body.theme-barbearia.modo-claro .gerenciar-action-button { color: #7a6f60; }
+body.theme-barbearia.modo-claro .gerenciar-action-button:hover { color: #fff; }
+body.theme-barbearia.modo-claro .produtos-item { background: var(--input-bg-color); }
+body.theme-barbearia.modo-claro .cadastros-aba:not(.active) { color: var(--text-color); }
+body.theme-barbearia.modo-claro .cadastros-aba:not(.active):hover { background: #ebe2d0; }
+
+/* ---------- Janelas (editar, excluir, agendamento) ---------- */
+body.theme-barbearia.modo-claro .modal-content { background-color: var(--surface-color); color: var(--text-color); border: 1px solid var(--border-color); box-shadow: 0 12px 32px rgba(60, 45, 20, 0.25); }
+body.theme-barbearia.modo-claro .modal-content label { color: var(--text-color); }
+body.theme-barbearia.modo-claro .modal-content input[type="text"],
+body.theme-barbearia.modo-claro .modal-content input[type="number"] { background-color: var(--input-bg-color); border-color: var(--border-color); color: var(--text-color); }
+body.theme-barbearia.modo-claro .modal-content input:focus { background-color: var(--surface-color); }
+body.theme-barbearia.modo-claro .delete-modal-content p { color: var(--text-color); }
+body.theme-barbearia.modo-claro .delete-modal-content .warning-text { color: #a06a00; }
+
+/* ---------- Admin ---------- */
+body.theme-barbearia.modo-claro .admin-config-container { color: var(--text-color); }
+body.theme-barbearia.modo-claro .admin-config-container h1 { border-bottom-color: var(--border-color); }
+body.theme-barbearia.modo-claro .admin-config-container > p { color: var(--text-color); opacity: 0.7; }
+body.theme-barbearia.modo-claro .empresas-list,
+body.theme-barbearia.modo-claro .config-form-section { background-color: var(--surface-color); border: 1px solid var(--border-color); }
+body.theme-barbearia.modo-claro .empresas-list h3 { color: var(--text-color); border-bottom-color: var(--border-color); }
+body.theme-barbearia.modo-claro .empresas-list li:hover { background-color: var(--input-bg-color); }
+body.theme-barbearia.modo-claro .empresas-list li.selected { color: #fff; }
+body.theme-barbearia.modo-claro .config-form-section input[type="text"],
+body.theme-barbearia.modo-claro .config-form-section select { background-color: var(--input-bg-color); border-color: var(--border-color); color: var(--text-color); }
+body.theme-barbearia.modo-claro .logo-preview { background-color: var(--input-bg-color); border-color: var(--border-color); }
+body.theme-barbearia.modo-claro .config-form-section input[type="file"] { background-color: var(--input-bg-color); border-color: var(--border-color); color: var(--text-color); }
+body.theme-barbearia.modo-claro .config-form-section input[type="file"]::-webkit-file-upload-button { background: #e4d9c3; color: var(--text-color); }
+body.theme-barbearia.modo-claro .config-form-section input[type="file"]::-webkit-file-upload-button:hover { background: #d9ccb1; }
+body.theme-barbearia.modo-claro .admin-error { color: #b42318; background-color: #fdecea; border-color: #f3b7b1; }
+body.theme-barbearia.modo-claro .admin-success { color: #1e7a34; background-color: #e8f5ea; border-color: #a6d6b0; }
+body.theme-barbearia.modo-claro .button-secondary { background: #e4d9c3; color: var(--text-color); }
+body.theme-barbearia.modo-claro .button-secondary:hover { background: #d9ccb1; }
+body.theme-barbearia.modo-claro .button-secondary:disabled { background: #eee7d8; color: #9b917f; }
+
+/* ---------- Registrar venda ---------- */
+body.theme-barbearia.modo-claro .rv-tabs { background-color: #ece4d4; }
+body.theme-barbearia.modo-claro .rv-tab-item:hover { background-color: rgba(60, 45, 20, 0.06); }
+body.theme-barbearia.modo-claro .rv-tab-item.active:hover { background-color: var(--cor-primaria); }
+body.theme-barbearia.modo-claro .rv-service-item { background-color: var(--surface-color); border: 1px solid #cfc2a8; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07); }
+body.theme-barbearia.modo-claro .rv-itens-adicionados { background-color: #f3ede2; box-shadow: none; }
+body.theme-barbearia.modo-claro .rv-itens-adicionados .rv-item-adicionado { box-shadow: 0 1px 2px rgba(60, 45, 20, 0.1); }
+body.theme-barbearia.modo-claro .rv-pagamento-opcao:not(.active) { border-color: var(--border-color); background: var(--surface-color); }
+body.theme-barbearia.modo-claro .rv-pagamento-opcao:not(.active):hover { background: var(--input-bg-color); }
+body.theme-barbearia.modo-claro .rv-vitrine-vazia { background: var(--input-bg-color); }
+body.theme-barbearia.modo-claro .rv-tab-contagem { background: rgba(255, 255, 255, 0.35); }
+body.theme-barbearia.modo-claro .rv-tab-item:not(.active) .rv-tab-contagem { color: #fff; }
+body.theme-barbearia.modo-claro .rv-submit-button:disabled { background: #d8cfbd; color: #8a806e; opacity: 1; }
+body.theme-barbearia.modo-claro .rv-main-card { box-shadow: 0 1px 3px rgba(60, 45, 20, 0.08); }
+
+/* ---------- Histórico ---------- */
+body.theme-barbearia.modo-claro .historico-resumo { background: var(--surface-color); border-color: var(--border-color); }
+body.theme-barbearia.modo-claro .historico-resumo-divisao { border-top-color: var(--border-color); }
+body.theme-barbearia.modo-claro .historico-filtro-button:not(.active) { background-color: var(--surface-color); border-color: var(--border-color); color: var(--text-color); }
+body.theme-barbearia.modo-claro .historico-filtro-button:not(.active):hover { background-color: var(--input-bg-color); }
+body.theme-barbearia.modo-claro .historico-item-detail { border-bottom-color: var(--border-color); }
+body.theme-barbearia.modo-claro .historico-venda-individual { border-bottom-color: var(--border-color); }
+body.theme-barbearia.modo-claro .historico-venda-pagamento { background-color: var(--input-bg-color); border-color: var(--border-color); }
+body.theme-barbearia.modo-claro .historico-modal-cancel { border-color: var(--border-color); color: var(--text-color); }
+body.theme-barbearia.modo-claro .historico-modal-cancel:hover { background-color: var(--input-bg-color); }
+body.theme-barbearia.modo-claro .recibo-fechar:hover { background-color: var(--input-bg-color); }
+body.theme-barbearia.modo-claro .historico-skeleton-item { background: linear-gradient(90deg, #efe7d6 25%, #f8f3e8 50%, #efe7d6 75%); background-size: 200% 100%; }
+body.theme-barbearia.modo-claro .historico-item { box-shadow: 0 1px 3px rgba(60, 45, 20, 0.08); }
+body.theme-barbearia.modo-claro .historico-recibo-button:hover { background-color: rgba(143, 106, 31, 0.14); }
+
+/* ---------- Agenda ---------- */
+body.theme-barbearia.modo-claro .agenda-main-card { box-shadow: 0 1px 3px rgba(60, 45, 20, 0.08); }
+body.theme-barbearia.modo-claro .status-agendado { background-color: #ebe5d8; color: #6b6354; }
+body.theme-barbearia.modo-claro .status-confirmado { background-color: #e1f3e6; color: #1e7a34; }
+body.theme-barbearia.modo-claro .status-cancelado { background-color: #fbe6e3; color: #b42318; }
+body.theme-barbearia.modo-claro .status-concluido { background-color: #e3eefb; color: #1b5fb0; }
+body.theme-barbearia.modo-claro .agenda-icon-btn { color: var(--text-color); }
+body.theme-barbearia.modo-claro .agenda-icon-btn.editar:hover,
+body.theme-barbearia.modo-claro .agenda-icon-btn.excluir:hover { color: #fff; }
+body.theme-barbearia.modo-claro .calendario-celula:not(.vazia):not(.selecionado):hover { background-color: var(--input-bg-color); }
+
+/* ---------- Dashboard ---------- */
+body.theme-barbearia.modo-claro .resumo-card { box-shadow: 0 1px 3px rgba(60, 45, 20, 0.08); }
+
+/* ---------- Botões com fundo dourado: texto branco ---------- */
+body.theme-barbearia.modo-claro .button { color: #fff; }
+body.theme-barbearia.modo-claro .button:disabled { opacity: 0.6; }
+
+/* ---------- Textos que estavam fixos em branco ---------- */
+body.theme-barbearia.modo-claro .gerenciar-servico-name { color: var(--text-color); }
+body.theme-barbearia.modo-claro .gerenciar-servico-price { color: var(--cor-primaria); }
+body.theme-barbearia.modo-claro .config-form-section label { color: var(--text-color); }
+body.theme-barbearia.modo-claro .config-form-section h3 { color: var(--text-color); }
+
+/* Fundo da página inteira: evita faixa escura embaixo das telas mais longas que a janela */
+html.modo-claro { background-color: #f6f1e8; color-scheme: light; }

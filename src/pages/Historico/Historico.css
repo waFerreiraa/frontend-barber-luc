@@ -1,3 +1,8 @@
+/* Itens só do computador: ficam escondidos no celular */
+.rv-header-sub,
+.historico-dia-contagem,
+.historico-chevron { display: none; }
+
 /* --- Filtros --- */
 .historico-filtros {
   display: flex;
@@ -395,14 +400,14 @@ body.theme-salao .historico-details {
 }
 
 body.theme-salao .historico-details-title {
-  color: #2D2D2D;
+  color: var(--text-color);
 }
 
 body.theme-salao .historico-item-detail,
 body.theme-salao .historico-venda-cliente-nome,
 body.theme-salao .historico-venda-horario,
 body.theme-salao .historico-total {
-  color: #2D2D2D;
+  color: var(--text-color);
 }
 
 body.theme-salao .historico-venda-valor {
@@ -426,7 +431,7 @@ body.theme-salao .historico-modal-confirm {
 
 body.theme-salao .historico-modal-cancel {
   background-color: #F2EFEA;
-  color: #2D2D2D;
+  color: var(--text-color);
   border: 1px solid #DDD2CA;
 }
 
@@ -524,3 +529,273 @@ body.theme-salao .historico-skeleton-item {
 
 .historico-header-item { cursor: pointer; }
 .historico-header-item:focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: 2px; border-radius: 10px; }
+
+/* Ícones no lugar dos emojis: alinhados ao texto */
+.historico-colab-linha,
+.historico-venda-horario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* --- Recibo da venda --- */
+.historico-venda-acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.historico-recibo-button {
+  background-color: transparent;
+  border: none;
+  color: var(--cor-primaria);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  transition: background-color 0.2s;
+}
+
+.historico-recibo-button:hover {
+  background-color: rgba(201, 166, 107, 0.16);
+}
+
+.historico-recibo-button:focus-visible,
+.recibo-fechar:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.recibo-modal {
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.recibo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.recibo-topo h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.recibo-fechar {
+  background: transparent;
+  border: none;
+  color: var(--text-color);
+  opacity: 0.7;
+  cursor: pointer;
+  border-radius: 50%;
+  min-width: 36px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recibo-fechar:hover {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.recibo-cabecalho {
+  margin: 0 0 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px dashed var(--border-color, #444);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.recibo-cabecalho > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.recibo-cabecalho dt {
+  opacity: 0.7;
+}
+
+.recibo-cabecalho dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.recibo-secao h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cor-primaria);
+}
+
+.recibo-secao + .recibo-secao {
+  margin-top: 0.9rem;
+}
+
+.recibo-linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.recibo-linha {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.recibo-linha-qtd {
+  font-weight: 700;
+  min-width: 2rem;
+}
+
+.recibo-linha-valor {
+  font-variant-numeric: tabular-nums;
+}
+
+.recibo-vazio {
+  opacity: 0.7;
+  font-style: italic;
+  margin: 0;
+}
+
+.recibo-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border-color, #444);
+  font-size: 1.1rem;
+}
+
+.recibo-total strong {
+  color: var(--cor-primaria);
+  font-size: 1.3rem;
+}
+
+body.theme-salao .recibo-fechar:hover {
+  background-color: rgba(122, 107, 98, 0.12);
+}
+body.theme-salao .historico-recibo-button:hover {
+  background-color: rgba(122, 107, 98, 0.12);
+}
+/* Computador (padrão "Lista"): faixa com filtros e total, e uma moldura com as vendas em linhas.
+   Espaços em múltiplos de 8px. O celular não muda. */
+@media (min-width: 1100px) {
+  .rv-container.historico-pagina { padding: 24px 0 48px; min-height: 0; background: none; }
+
+  .rv-container.historico-pagina .rv-header { max-width: 80rem; margin-bottom: 24px; }
+  .rv-container.historico-pagina .rv-header-text { font-size: 2rem; font-weight: 600; line-height: 1.2; }
+  .rv-container.historico-pagina .rv-header-sub { display: block; margin-top: 4px; font-size: 0.9rem; font-weight: 400; line-height: 1.4; opacity: 0.65; }
+  .rv-container.historico-pagina .rv-header-logo img.rv-header-logo-empresa,
+  .rv-container.historico-pagina .rv-header-logo img { width: 64px; height: 64px; max-width: none; object-fit: contain; }
+
+  body .rv-container.historico-pagina .rv-main-card {
+    max-width: 80rem;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .historico-titulo { display: none; }
+
+  /* Faixa: filtros à esquerda, total do período à direita */
+  .historico-barra { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+  .historico-pagina .historico-filtros { justify-content: flex-start; margin: 0; gap: 8px; }
+  .historico-pagina .historico-filtro-button { min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 500; }
+  .historico-pagina .historico-resumo { margin: 0; padding: 0; border: none; background: none; text-align: right; }
+  .historico-pagina .historico-resumo-valor { font-size: 2rem; font-weight: 600; }
+
+  /* Moldura da lista */
+  body .historico-pagina .historico-list {
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: var(--surface-color);
+    overflow: hidden;
+  }
+  body .historico-pagina .historico-sem-vendas {
+    margin: 0;
+    padding: 64px 24px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: var(--surface-color);
+  }
+
+  body .historico-pagina .historico-item {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: none;
+    transform: none;
+    cursor: default;
+  }
+  body .historico-pagina .historico-item:last-child { border-bottom: none; }
+  body .historico-pagina .historico-item:hover { transform: none; box-shadow: none; }
+
+  .historico-pagina .historico-header-item { min-height: 64px; padding: 8px 24px; border-radius: 0; }
+  .historico-pagina .historico-header-item:hover { background: color-mix(in srgb, var(--text-color) 4%, transparent); }
+  .historico-pagina .historico-date { margin: 0; opacity: 1; font-size: 1rem; }
+  .historico-pagina .historico-total { display: flex; align-items: center; gap: 24px; }
+  .historico-pagina .historico-total strong { min-width: 112px; text-align: right; font-variant-numeric: tabular-nums; }
+  .historico-pagina .historico-dia-contagem { display: inline; font-size: 0.85rem; opacity: 0.65; }
+  .historico-pagina .historico-chevron { display: block; flex: 0 0 auto; font-size: 0.8rem; opacity: 0.65; transition: transform 0.15s ease; }
+  .historico-pagina .historico-header-item[aria-expanded="true"] .historico-chevron { transform: rotate(180deg); }
+
+  /* Vendas do dia */
+  body .historico-pagina .historico-details {
+    margin: 0;
+    padding: 0 24px 16px;
+    border-left: none;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--text-color) 3%, transparent);
+  }
+  .historico-pagina .historico-details-title { display: none; }
+  .historico-pagina .historico-items-list { gap: 0; }
+  body .historico-pagina .historico-item-detail { padding: 0; border-bottom: none; gap: 0; }
+  .historico-pagina .historico-colab-linha { padding: 16px 0 8px; font-size: 0.85rem; font-weight: 500; opacity: 0.8; }
+  .historico-pagina .historico-item-detail ul { margin: 0; padding: 0; }
+
+  body .historico-pagina .historico-venda-individual {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 160px 128px auto;
+    align-items: center;
+    column-gap: 24px;
+    padding: 4px 0;
+    min-height: 52px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .historico-pagina .historico-venda-linha-superior,
+  .historico-pagina .historico-venda-linha-inferior,
+  .historico-pagina .historico-venda-detalhes-pagamento { display: contents; }
+  .historico-pagina .historico-venda-horario { grid-column: 1; }
+  .historico-pagina .historico-venda-cliente-nome { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .historico-pagina .historico-venda-pagamento { grid-column: 3; justify-self: start; }
+  .historico-pagina .historico-venda-valor { grid-column: 4; text-align: right; font-variant-numeric: tabular-nums; }
+  .historico-pagina .historico-venda-acoes { grid-column: 5; gap: 8px; }
+  .historico-pagina .historico-recibo-button,
+  .historico-pagina .historico-delete-button { min-width: 44px; min-height: 44px; border-radius: 12px; }
+}
