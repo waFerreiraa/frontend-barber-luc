@@ -13,7 +13,8 @@ import { toast } from 'react-toastify';
 import "./Agenda.css";
 import AgendamentoModal from "../Agendamento/AgendamentoModal";
 import Calendario from "./Calendario";
-import Lucao from "../../assets/LucaoLogo.png";
+import LogoBarbearia from "../../assets/penteado.png";
+import LogoSalao from "../../assets/mulher.png";
 import { ThemeContext } from "../../contexts/ThemeContext";
 import { FaPlus, FaEdit, FaTrash, FaClock, FaUser } from "react-icons/fa";
 
@@ -286,12 +287,34 @@ const Agenda = ({ usuario }) => {
     }
   };
 
+  const nomeEmpresa =
+    usuario?.configuracoes?.nome_exibicao || (isSalao ? "Salão" : "Barbearia");
+  const quantidadeDoDia = agendamentosDoDia.length;
+  const textoQuantidade =
+    quantidadeDoDia === 0
+      ? "nenhum agendamento"
+      : `${quantidadeDoDia} ${quantidadeDoDia === 1 ? "agendamento" : "agendamentos"}`;
+  const resumoPorStatus = [
+    { chave: "agendado", rotulo: "Agendados" },
+    { chave: "confirmado", rotulo: "Confirmados" },
+    { chave: "concluido", rotulo: "Concluídos" },
+    { chave: "cancelado", rotulo: "Cancelados" },
+  ].map((item) => ({
+    ...item,
+    total: agendamentosDoDia.filter((ag) => statusClass(ag.status) === `status-${item.chave}`).length,
+  }));
+
   return (
     <div className={`agenda-container ${isSalao ? "agenda-salao" : ""}`}>
       <main className="agenda-main-card">
         <div className="agenda-top">
+          {/* Título e frase só aparecem no computador (no celular o topo continua como antes) */}
+          <div className="agenda-titulo-pc">
+            <h1>{nomeEmpresa}</h1>
+            <p>Agenda · {formatDiaSelecionado(selectedDate)}</p>
+          </div>
           <div className="agenda-central-logo">
-            <img src={usuario?.configuracoes?.logo_url || Lucao} alt="Logo" />
+            <img src={usuario?.configuracoes?.logo_url || (isSalao ? LogoSalao : LogoBarbearia)} alt="Logo" />
           </div>
           <button className="button agenda-novo-btn" onClick={handleOpenNewAgendamentoModal}>
             <FaPlus /> Novo Agendamento
@@ -306,13 +329,31 @@ const Agenda = ({ usuario }) => {
               selectedDate={selectedDate}
               onSelectDate={setSelectedDate}
             />
+            <section className="agenda-resumo-dia" aria-label="Resumo do dia">
+              <h4>Resumo do dia</h4>
+              <ul>
+                {resumoPorStatus.map((item) => (
+                  <li key={item.chave}>
+                    <span className={`agenda-resumo-ponto status-${item.chave}`} aria-hidden="true" />
+                    <span>{item.rotulo}</span>
+                    <strong>{item.total}</strong>
+                  </li>
+                ))}
+              </ul>
+              <p className="agenda-resumo-legenda">
+                <span className="agenda-resumo-marcador" aria-hidden="true" /> Dia com agendamento
+              </p>
+            </section>
           </div>
 
           {/* Coluna direita: agendamentos do dia */}
           <div className="agenda-coluna-lista">
-            <h3 className="agenda-dia-titulo">
-              {formatDiaSelecionado(selectedDate)}
-            </h3>
+            <div className="agenda-dia-cabecalho">
+              <h3 className="agenda-dia-titulo">
+                {formatDiaSelecionado(selectedDate)}
+              </h3>
+              <span className="agenda-dia-contagem">{textoQuantidade}</span>
+            </div>
 
             {loading && <p className="agenda-info">Carregando...</p>}
 

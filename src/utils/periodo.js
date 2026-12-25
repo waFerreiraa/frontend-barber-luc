@@ -1,3 +1,5 @@
+import { lerDataVenda } from "./dataVenda";
+
 // Períodos usados nos filtros de vendas (Histórico e Equipe).
 export const PERIODOS = [
   { id: "dia", rotulo: "Hoje" },
@@ -48,7 +50,7 @@ export const filtrarPorPeriodo = (vendas, periodo, referencia = new Date()) => {
   if (!inicio) return vendas;
 
   return vendas.filter((venda) => {
-    const dataVenda = new Date(venda.data_venda);
+    const dataVenda = lerDataVenda(venda.data_venda);
     return dataVenda >= inicio && dataVenda < fim;
   });
 };

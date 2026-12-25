@@ -108,6 +108,7 @@
 
 /* Links e botão de sair */
 .sidebar ul a,
+.sidebar .sidebar-grupo-botao,
 .sidebar .logout-button {
   display: flex;
   align-items: center;
@@ -129,6 +130,7 @@
 }
 
 .sidebar ul a svg,
+.sidebar .sidebar-grupo-botao svg,
 .sidebar .logout-button svg {
   flex: 0 0 20px;
   width: 20px;
@@ -137,11 +139,13 @@
 }
 
 .sidebar ul a:hover,
+.sidebar .sidebar-grupo-botao:hover,
 .sidebar .logout-button:hover {
   background-color: color-mix(in srgb, var(--text-color) 8%, transparent);
 }
 
 .sidebar ul a:focus-visible,
+.sidebar .sidebar-grupo-botao:focus-visible,
 .sidebar .logout-button:focus-visible,
 .close-button:focus-visible {
   outline: 2px solid var(--cor-primaria, #ff9800);
@@ -226,4 +230,48 @@
 @keyframes overlay-aparece {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* Grupo com submenu (Cadastros) */
+.sidebar .sidebar-grupo-botao .sidebar-grupo-seta {
+  margin-left: auto;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.sidebar .sidebar-grupo-botao[aria-expanded="true"] .sidebar-grupo-seta {
+  transform: rotate(180deg);
+}
+
+.sidebar .sidebar-grupo-botao.tem-ativo {
+  color: var(--cor-primaria, #ff9800);
+}
+
+.sidebar .sidebar-grupo-botao.tem-ativo svg {
+  opacity: 1;
+}
+
+.sidebar .sidebar-submenu {
+  margin: 0.15rem 0 0.25rem 1.35rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--border-color);
+  gap: 0.1rem;
+}
+
+.sidebar .sidebar-submenu[hidden] {
+  display: none;
+}
+
+.sidebar .sidebar-submenu a {
+  min-height: 42px;
+  font-size: 0.9rem;
+  gap: 0.7rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .sidebar-grupo-botao .sidebar-grupo-seta {
+    transition: none;
+  }
 }

@@ -139,7 +139,7 @@
 
 .button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(255,152,0,0.4);
+    box-shadow: 0 4px 12px rgba(201,166,107,0.4);
 }
 
 .button:active {
@@ -253,22 +253,22 @@
 /* Tema Salão (Overrides específicos) */
 body.theme-salao .gerenciar-container {
     background-color: #F7F4F1;
-    color: #2F2A28;
+    color: var(--text-color);
 }
 
 body.theme-salao .gerenciar-card {
     background-color: #FFFFFF;
-    color: #2F2A28;
+    color: var(--text-color);
     box-shadow: 0 16px 40px rgba(122, 107, 98, 0.12);
 }
 
 body.theme-salao .gerenciar-card h3,
 body.theme-salao .gerenciar-card h4 {
-    color: #2D2D2D;
+    color: var(--text-color);
 }
 
 body.theme-salao .form-group label {
-    color: #2D2D2D;
+    color: var(--text-color);
 }
 
 body.theme-salao .form-group input,
@@ -299,7 +299,7 @@ body.theme-salao .gerenciar-servico-item:hover {
 }
 
 body.theme-salao .gerenciar-servico-name {
-    color: #2D2D2D;
+    color: var(--text-color);
 }
 
 body.theme-salao .gerenciar-servico-price {
@@ -320,3 +320,91 @@ body.theme-salao .gerenciar-delete-button:hover {
     background-color: #dc3545;
     color: #fff;
 }
+/* --- Submenu do Cadastros --- */
+.cadastros-abas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 900px;
+    margin-bottom: 2rem;
+}
+
+.cadastros-aba {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.1rem;
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, #444);
+    background: transparent;
+    color: var(--text-color, inherit);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.cadastros-aba:hover {
+    border-color: var(--cor-primaria, #c9a66b);
+}
+
+.cadastros-aba:focus-visible {
+    outline: 2px solid var(--cor-primaria, #c9a66b);
+    outline-offset: 2px;
+}
+
+.cadastros-aba.active {
+    background: var(--cor-primaria, #c9a66b);
+    border-color: var(--cor-primaria, #c9a66b);
+    color: var(--button-text-color, #1a1a1a);
+}
+
+.cadastros-dica {
+    margin: 0;
+    text-align: left;
+    opacity: 0.85;
+}
+
+.cadastros-dica a {
+    color: var(--cor-primaria, #c9a66b);
+    font-weight: 600;
+}
+
+body.theme-salao .cadastros-aba {
+    border-color: #DDD2CA;
+    color: var(--text-color);
+}
+
+body.theme-salao .cadastros-aba.active {
+    background: var(--cor-primaria, #7A6B62);
+    border-color: var(--cor-primaria, #7A6B62);
+    color: #fff;
+}
+
+/* Configurações: escolha entre modo escuro e claro */
+.gerenciar-container .aparencia-texto { margin: 0 0 16px; font-size: 0.9rem; opacity: 0.7; text-align: left; }
+.aparencia-opcoes { display: flex; gap: 8px; padding: 4px; border-radius: 14px; background: var(--input-bg-color); }
+.aparencia-opcao {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+.aparencia-opcao:hover { opacity: 1; }
+.aparencia-opcao.active { opacity: 1; background: var(--cor-primaria); color: var(--button-text-color); }
+.aparencia-opcao:focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: 2px; }

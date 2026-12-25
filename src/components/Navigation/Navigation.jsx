@@ -1,17 +1,19 @@
-import React, { useContext, useEffect, useRef } from "react";
-import { NavLink } from "react-router-dom";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LuLayoutDashboard,
   LuBanknote,
   LuCalendarDays,
   LuHistory,
   LuUsers,
-  LuUserCog,
+  LuClipboardList,
   LuWrench,
   LuSettings,
   LuLogOut,
   LuX,
+  LuChevronDown,
 } from "react-icons/lu";
+import { abasCadastrosDoPerfil } from "../../pages/Gerenciar/abasCadastros";
 import { ThemeContext } from "../../contexts/ThemeContext";
 import LogoBarbearia from "../../assets/penteado.png";
 import LogoSalao from "../../assets/mulher.png";
@@ -26,6 +28,14 @@ const ROTULOS_TIPO = {
 const Navigation = ({ isNavOpen, setIsNavOpen, onLogout, usuario }) => {
   const { tema } = useContext(ThemeContext);
   const botaoFecharRef = useRef(null);
+  const { pathname, search } = useLocation();
+
+  // Submenu do Cadastros: abre sozinho quando a pessoa está numa página de cadastros
+  const emCadastros = pathname.startsWith("/cadastros");
+  const [cadastrosAberto, setCadastrosAberto] = useState(emCadastros);
+  useEffect(() => {
+    if (emCadastros) setCadastrosAberto(true);
+  }, [emCadastros]);
 
   const isAdmin = usuario?.tipo_usuario === "admin" || usuario?.tipo_usuario === "dono";
   const isDono = usuario?.tipo_usuario === "dono";
@@ -69,6 +79,10 @@ const Navigation = ({ isNavOpen, setIsNavOpen, onLogout, usuario }) => {
     </li>
   );
 
+  const abasCadastros = abasCadastrosDoPerfil(usuario?.tipo_usuario);
+  const abaPedida = new URLSearchParams(search).get("aba");
+  const abaAtual = abasCadastros.some((a) => a.id === abaPedida) ? abaPedida : abasCadastros[0]?.id;
+
   return (
     <nav className={`sidebar ${isNavOpen ? "open" : ""}`} aria-label="Menu principal">
       <div className="sidebar-header">
@@ -100,7 +114,33 @@ const Navigation = ({ isNavOpen, setIsNavOpen, onLogout, usuario }) => {
             <p className="sidebar-section-title">Gestão</p>
             <ul className="main-nav-list">
               <Item to="/equipe" icone={<LuUsers />}>Equipe</Item>
-              <Item to="/gerenciar" icone={<LuUserCog />}>Gerenciar</Item>
+              <li>
+                <button
+                  type="button"
+                  className={`sidebar-grupo-botao ${emCadastros ? "tem-ativo" : ""}`}
+                  aria-expanded={cadastrosAberto}
+                  aria-controls="submenu-cadastros"
+                  onClick={() => setCadastrosAberto((aberto) => !aberto)}
+                >
+                  <LuClipboardList />
+                  <span>Cadastros</span>
+                  <LuChevronDown className="sidebar-grupo-seta" aria-hidden="true" />
+                </button>
+                <ul id="submenu-cadastros" className="sidebar-submenu" hidden={!cadastrosAberto}>
+                  {abasCadastros.map((aba) => (
+                    <li key={aba.id}>
+                      <NavLink
+                        to={`/cadastros?aba=${aba.id}`}
+                        onClick={fecharMenu}
+                        className={() => (emCadastros && abaAtual === aba.id ? "active" : "")}
+                      >
+                        {aba.icone}
+                        <span>{aba.rotulo}</span>
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </li>
               {isDono && <Item to="/admin" icone={<LuWrench />}>Admin</Item>}
             </ul>
           </>

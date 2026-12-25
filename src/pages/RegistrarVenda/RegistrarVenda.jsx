@@ -7,11 +7,11 @@ import React, { useState, useEffect, useContext, useMemo } from "react";
 import {
   createCliente,
   fetchTiposServicos,
+  fetchProdutos,
   createVenda,
 } from "../../services/api";
 import { toast } from 'react-toastify';
-import { useNavigate } from "react-router-dom";
-import { FaPlus } from "react-icons/fa";
+import { FaPlus, FaMinus, FaTimes, FaCut, FaShoppingBag } from "react-icons/fa";
 import "./RegistrarVenda.css";
 import { ThemeContext } from "../../contexts/ThemeContext";
 
@@ -26,7 +26,6 @@ const formatarReais = (valor) =>
   Number(valor || 0).toLocaleString("pt-br", { style: "currency", currency: "BRL" });
 
 const RegistrarVenda = ({ usuario }) => {
-  const navigate = useNavigate();
   const { tema } = useContext(ThemeContext);
   const isSalao = tema === 'salao';
   const emojiLateral = isSalao ? '💅' : '💈';
@@ -34,7 +33,9 @@ const RegistrarVenda = ({ usuario }) => {
   const [servicos, setServicos] = useState([]);
   const [nomeCliente, setNomeCliente] = useState("");
   const [itens, setItens] = useState([]);
-  const [totalEmCentavos, setTotalEmCentavos] = useState(0);
+  // Vitrine: produtos com estoque e o que já foi separado para esta venda ({ [produtoId]: quantidade })
+  const [produtos, setProdutos] = useState([]);
+  const [carrinho, setCarrinho] = useState({});
   const [abaAtiva, setAbaAtiva] = useState("cortes");
   const [formaPagamento, setFormaPagamento] = useState(""); // Novo estado para a forma de pagamento
   const [loading, setLoading] = useState(false);
@@ -48,17 +49,40 @@ const RegistrarVenda = ({ usuario }) => {
     }
   };
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  // A vitrine é opcional: se falhar (ou não houver produtos), o registro de serviços segue normal.
+  const carregarProdutos = async () => {
+    try {
+      setProdutos((await fetchProdutos()) || []);
+    } catch {
+      setProdutos([]);
+    }
+  };
 
   useEffect(() => {
-    const novoTotal = itens.reduce(
-      (acc, item) => acc + item.valor_em_centavos,
+    loadData();
+    carregarProdutos();
+  }, []);
+
+  // Produtos separados para esta venda, já com nome, preço e quantidade
+  const itensProdutos = useMemo(
+    () =>
+      produtos
+        .filter((produto) => carrinho[produto.id] > 0)
+        .map((produto) => ({ ...produto, quantidadeVendida: carrinho[produto.id] })),
+    [produtos, carrinho]
+  );
+
+  const totalEmCentavos = useMemo(() => {
+    const servicosEmCentavos = itens.reduce((acc, item) => acc + item.valor_em_centavos, 0);
+    const produtosEmCentavos = itensProdutos.reduce(
+      (acc, produto) => acc + Math.round(Number(produto.preco) * 100) * produto.quantidadeVendida,
       0
     );
-    setTotalEmCentavos(novoTotal);
-  }, [itens]);
+    return servicosEmCentavos + produtosEmCentavos;
+  }, [itens, itensProdutos]);
+
+  const totalDeItens =
+    itens.length + itensProdutos.reduce((acc, produto) => acc + produto.quantidadeVendida, 0);
 
   // Quantas vezes cada serviço já foi adicionado (mostrado como "2×" no próprio serviço)
   const quantidadePorServico = useMemo(() => {
@@ -83,6 +107,21 @@ const RegistrarVenda = ({ usuario }) => {
     ]);
   };
 
+  const handleAddProduto = (produto) => {
+    const jaSeparados = carrinho[produto.id] || 0;
+    if (jaSeparados >= produto.quantidade) return; // sem estoque sobrando
+    setCarrinho({ ...carrinho, [produto.id]: jaSeparados + 1 });
+  };
+
+  const handleRemoveProduto = (produtoId) => {
+    setCarrinho((atual) => {
+      const novo = { ...atual };
+      if ((novo[produtoId] || 0) <= 1) delete novo[produtoId];
+      else novo[produtoId] -= 1;
+      return novo;
+    });
+  };
+
   const handleRemoveServico = (index) => {
     const novaLista = [...itens];
     novaLista.splice(index, 1);
@@ -102,8 +141,8 @@ const RegistrarVenda = ({ usuario }) => {
 
     setLoading(true);
     // Remove formaPagamento da validação obrigatória
-    if (!nomeCliente || itens.length === 0) {
-      toast.warn("Digite o nome do cliente e adicione pelo menos um serviço.");
+    if (!nomeCliente || totalDeItens === 0) {
+      toast.warn("Digite o nome do cliente e adicione pelo menos um item.");
       setLoading(false);
       return;
     }
@@ -119,6 +158,10 @@ const RegistrarVenda = ({ usuario }) => {
           servico_id: item.servico_id,
           valor_cobrado: item.valor_em_centavos / 100,
         })),
+        produtos: itensProdutos.map((produto) => ({
+          produto_id: produto.id,
+          quantidade: produto.quantidadeVendida,
+        })),
         forma_pagamento: formaPagamento, // Incluindo a forma de pagamento
       };
 
@@ -127,10 +170,13 @@ const RegistrarVenda = ({ usuario }) => {
       toast.success(`Venda para "${cliente.nome}" registrada com sucesso!`);
       setNomeCliente("");
       setItens([]);
+      setCarrinho({});
       setFormaPagamento(""); // Limpa a forma de pagamento após o sucesso
+      carregarProdutos(); // O estoque mudou
     } catch (err) {
       console.error(err);
       toast.error(err.message || "Erro ao registrar a venda.");
+      carregarProdutos(); // Pode ter faltado estoque: mostra os números atuais
     } finally {
       setLoading(false);
     }
@@ -191,11 +237,74 @@ const RegistrarVenda = ({ usuario }) => {
           })}
         </div>
       </section>
+    </>
+  );
 
-      {/* Lista de serviços adicionados */}
+  const renderVitrine = () => (
+    <>
+      {produtos.length === 0 ? (
+        <section className="rv-services-section rv-vitrine-section">
+          <h3>Vitrine</h3>
+          <p className="rv-vitrine-vazia">
+            Nenhum produto na vitrine ainda. O dono cadastra os produtos em Cadastros.
+          </p>
+        </section>
+      ) : (
+        <section className="rv-services-section rv-vitrine-section">
+          <h3>Vitrine</h3>
+          <div className="rv-services-list rv-services-rolagem" tabIndex={0} aria-label="Produtos da vitrine">
+            {produtos.map((produto) => {
+              const separados = carrinho[produto.id] || 0;
+              const restantes = produto.quantidade - separados;
+              const esgotado = restantes <= 0;
+              const legenda =
+                produto.quantidade <= 0
+                  ? "Esgotado"
+                  : esgotado
+                    ? "Todas as unidades já foram adicionadas"
+                    : `Restam ${restantes}`;
+              return (
+                <div
+                  key={produto.id}
+                  className={`rv-service-item rv-produto-item ${esgotado ? "esgotado" : ""}`}
+                  role="button"
+                  tabIndex={esgotado ? -1 : 0}
+                  aria-disabled={esgotado}
+                  onClick={() => handleAddProduto(produto)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleAddProduto(produto);
+                    }
+                  }}
+                >
+                  <span className="rv-service-name">
+                    {produto.nome}
+                    {separados > 0 && <span className="rv-service-qtd">{separados}×</span>}
+                    <span className="rv-produto-estoque">{legenda}</span>
+                  </span>
+                  <div className="rv-service-right">
+                    <span className="rv-service-price">{formatarReais(produto.preco)}</span>
+                    <div className="rv-add-button">
+                      <FaPlus />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </>
+  );
+
+  // Parte comum às duas abas: itens escolhidos, pagamento e finalizar
+  const renderResumo = () => (
+    <>
+      {/* Lista de itens adicionados (serviços e produtos) */}
       <section className="rv-itens-adicionados">
-        <h3>Serviços Adicionados</h3>
-        {itens.length === 0 && <p>Nenhum serviço adicionado.</p>}
+        <h3>Itens Adicionados</h3>
+        {totalDeItens === 0 && <p>Nenhum item adicionado.</p>}
         <ul className="rv-itens-lista">
           {itens.map((item, index) => (
             <li key={index} className="rv-item-adicionado">
@@ -206,11 +315,33 @@ const RegistrarVenda = ({ usuario }) => {
                 </span>
               </div>
               <button
+                type="button"
                 className="rv-remove-button"
                 aria-label={`Remover ${item.nome}`}
                 onClick={() => handleRemoveServico(index)}
               >
-                &times;
+                <FaTimes aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+          {itensProdutos.map((produto) => (
+            <li key={`produto-${produto.id}`} className="rv-item-adicionado">
+              <div className="rv-item-details">
+                <span className="rv-item-nome">
+                  {produto.nome}
+                  <span className="rv-item-quantidade"> · {produto.quantidadeVendida}×</span>
+                </span>
+                <span className="rv-item-valor">
+                  {formatarReais(Number(produto.preco) * produto.quantidadeVendida)}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="rv-remove-button"
+                aria-label={`Remover uma unidade de ${produto.nome}`}
+                onClick={() => handleRemoveProduto(produto.id)}
+              >
+                {produto.quantidadeVendida > 1 ? <FaMinus aria-hidden="true" /> : <FaTimes aria-hidden="true" />}
               </button>
             </li>
           ))}
@@ -236,13 +367,13 @@ const RegistrarVenda = ({ usuario }) => {
       </section>
       <div className="rv-finalizar-bar">
         <div className="rv-finalizar-resumo" aria-live="polite">
-          <span>{itens.length} {itens.length === 1 ? "item" : "itens"}</span>
+          <span>{totalDeItens} {totalDeItens === 1 ? "item" : "itens"}</span>
           <strong>{formatarReais(totalEmCentavos / 100)}</strong>
         </div>
         <button
           className="rv-submit-button"
           onClick={handleSubmit}
-          disabled={loading || !nomeCliente || itens.length === 0} // Remove !formaPagamento do disabled
+          disabled={loading || !nomeCliente || totalDeItens === 0} // Remove !formaPagamento do disabled
         >
           {loading ? <span className="spinner"></span> : "Finalizar venda"}
         </button>
@@ -251,43 +382,68 @@ const RegistrarVenda = ({ usuario }) => {
   );
 
   const headerLogo = isSalao ? Cabelo : Logo;
+  // A logo enviada pela empresa tem prioridade; sem ela, mantém a imagem padrão do tema
+  const logoEmpresa = usuario?.configuracoes?.logo_url;
 
   return (
-    <div className="rv-container">
+    <div className="rv-container venda-pagina">
       <header className="rv-header">
         <div className="rv-header-text">
           {usuario?.configuracoes?.nome_exibicao || (isSalao ? "Salão de Beleza" : "Barbearia Lucão")}
+          {/* Frase de apoio: só aparece no computador */}
+          <span className="rv-header-sub">Registrar venda · escolha o que o cliente levou</span>
         </div>
         <div className="rv-header-logo">
-          <img src={headerLogo} alt={isSalao ? "Logo fixa do salão" : "Logo fixa da barbearia"} />
+          {logoEmpresa ? (
+            <img className="rv-header-logo-empresa" src={logoEmpresa} alt="Logo da empresa" />
+          ) : (
+            <img src={headerLogo} alt={isSalao ? "Logo fixa do salão" : "Logo fixa da barbearia"} />
+          )}
         </div>
       </header>
 
       <main className="rv-main-card">
 
+        <div className="rv-corpo">
+        <div className="rv-coluna-escolha">
         {/* Navegação por abas */}
-        <div className="rv-tabs">
-          <div
+        <div className="rv-tabs" role="tablist" aria-label="O que o cliente levou">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={abaAtiva === "cortes"}
             className={`rv-tab-item ${abaAtiva === "cortes" ? "active" : ""}`}
             onClick={() => setAbaAtiva("cortes")}
           >
-            Cortes
-          </div>
-          <div
-            className="rv-tab-item"
-            onClick={() => navigate("/dashboard")}
+            <FaCut aria-hidden="true" />
+            <span>Cortes</span>
+            {itens.length > 0 && <span className="rv-tab-contagem">{itens.length}</span>}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={abaAtiva === "vitrine"}
+            className={`rv-tab-item ${abaAtiva === "vitrine" ? "active" : ""}`}
+            onClick={() => setAbaAtiva("vitrine")}
           >
-            Soma (
-            {(totalEmCentavos / 100).toLocaleString("pt-br", {
-              style: "currency",
-              currency: "BRL",
-            })}
-            )
-          </div>
+            <FaShoppingBag aria-hidden="true" />
+            <span>Vitrine</span>
+            {itensProdutos.length > 0 && (
+              <span className="rv-tab-contagem">
+                {itensProdutos.reduce((soma, produto) => soma + produto.quantidadeVendida, 0)}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* Conteúdo baseado na aba ativa */}
-        {abaAtiva === "cortes" && renderCortes()}
+        {abaAtiva === "cortes" ? renderCortes() : renderVitrine()}
+        </div>
+
+        <div className="rv-coluna-resumo">
+          {renderResumo()}
+        </div>
+        </div>
 
       </main>
     </div>

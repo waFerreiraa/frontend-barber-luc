@@ -99,6 +99,9 @@ body .resumo {
 .resumo-card-destaque .resumo-valor { color: var(--cor-primaria); }
 
 .resumo-relatorio-card h2 { margin-bottom: 1rem; }
+.resumo-relatorio .resumo-relatorio-escopo { flex: 1 1 100%; }
+.resumo-relatorio .resumo-relatorio-escopo select { width: 100%; }
+.resumo-relatorio-nota { margin: -0.5rem 0 1rem; font-size: 0.875rem; opacity: 0.7; }
 
 .resumo-relatorio {
   display: flex;
@@ -137,6 +140,23 @@ body .resumo {
   50% { opacity: 1; }
 }
 
+.resumo-grafico { width: 100%; min-width: 0; height: 220px; }
+.resumo-extra { display: none; }
+.resumo-grafico-vazio { height: 220px; border-radius: 12px; background: color-mix(in srgb, var(--text-color) 6%, transparent); animation: resumo-pulsar 1.4s ease-in-out infinite; }
+
+/* Gráfico mais largo que a coluna de pagamentos */
+.resumo-grade-graficos { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+
+.resumo-pagamentos { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.resumo-pagamento-linha { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; }
+.resumo-pagamento-linha strong { font-variant-numeric: tabular-nums; font-weight: 600; }
+.resumo-pagamento-barra { height: 8px; margin-top: 0.4rem; border-radius: 99px; background: color-mix(in srgb, var(--text-color) 10%, transparent); overflow: hidden; }
+.resumo-pagamento-barra span { display: block; height: 100%; border-radius: inherit; background: var(--cor-primaria); }
+
+@media (max-width: 800px) {
+  .resumo-grade-graficos { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 600px) {
   /* Espaço para o botão fixo do menu (hambúrguer) */
   body .resumo { padding: 4.25rem 1rem 3rem; }
@@ -150,4 +170,53 @@ body .resumo {
   .resumo-relatorio label { flex: 1 1 8rem; }
   .resumo-relatorio select { min-width: 0; width: 100%; }
   .resumo-baixar { flex: 1 1 100%; }
+}
+
+/* Computador (padrão "Visão geral"): faixa de 4 números, gráfico grande e coluna de apoio.
+   Espaços em múltiplos de 8px. O celular não muda. */
+@media (min-width: 1100px) {
+  body .resumo {
+    max-width: 80rem;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 24px;
+    align-content: start;
+    padding: 24px 0 48px;
+  }
+
+  .resumo > * { margin: 0; }
+  .resumo-topo { grid-column: 1 / -1; margin-bottom: 0; }
+  .resumo-titulo h1 { font-size: 2rem; }
+
+  /* Faixa de números: 4 cartões iguais, compactos */
+  .resumo-grade { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 0; }
+  .resumo-grade .resumo-card-destaque { grid-column: span 2; }
+  .resumo-card { padding: 24px; }
+  .resumo-card-topo { margin-bottom: 16px; }
+  .resumo-valor { font-size: 2rem; }
+  .resumo-nota-celular { display: none; }
+  .resumo-grade .resumo-card h2 { font-size: 0.9rem; white-space: nowrap; }
+  .resumo-extra { display: block; }
+
+  /* Gráfico (8 colunas) + coluna de apoio (4 colunas) na mesma grade */
+  .resumo-grade-graficos { display: contents; }
+  .resumo-grade-graficos > .resumo-card:first-child {
+    grid-column: 1 / span 8;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+  }
+  .resumo-grade-graficos > .resumo-card:last-child { grid-column: 9 / -1; }
+  .resumo-grade-graficos + .resumo-relatorio-card { grid-column: 9 / -1; }
+  .resumo-relatorio-card { grid-column: 1 / -1; }
+
+  .resumo-grade-graficos > .resumo-card:first-child .resumo-grafico { flex: 1 1 auto; min-height: 280px; height: auto; }
+  .resumo-pagamentos { gap: 16px; }
+
+  /* Relatório na coluna estreita: mês e ano lado a lado, botão embaixo */
+  .resumo-relatorio { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .resumo-relatorio select { width: 100%; min-width: 0; }
+  .resumo-relatorio .resumo-relatorio-escopo { grid-column: 1 / -1; }
+  .resumo-baixar { grid-column: 1 / -1; width: 100%; }
 }

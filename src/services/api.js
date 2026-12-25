@@ -97,6 +97,40 @@ export const createTipoServico = async (servico) => {
   return handleResponse(response);
 };
 
+// --- VITRINE (PRODUTOS COM ESTOQUE) ---
+export const fetchProdutos = async () => {
+  const response = await fetch(`${BASE_URL}/api/produtos`, {
+    headers: { ...getAuthHeaders() },
+  });
+  return handleResponse(response);
+};
+
+export const createProduto = async (produto) => {
+  const response = await fetch(`${BASE_URL}/api/produtos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    body: JSON.stringify(produto),
+  });
+  return handleResponse(response);
+};
+
+export const updateProduto = async (id, produto) => {
+  const response = await fetch(`${BASE_URL}/api/produtos/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    body: JSON.stringify(produto),
+  });
+  return handleResponse(response);
+};
+
+export const deleteProduto = async (id) => {
+  const response = await fetch(`${BASE_URL}/api/produtos/${id}`, {
+    method: "DELETE",
+    headers: { ...getAuthHeaders() },
+  });
+  return handleResponse(response);
+};
+
 // --- HISTÓRICO ---
 export const fetchHistorico = async () => {
   const response = await fetch(`${BASE_URL}/api/historico`, {
@@ -238,11 +272,13 @@ export const loginUser = async (email, senha) => {
 };
 
 // --- RELATÓRIO EM PDF ---
-export const gerarRelatorioGanhos = async (mes, ano) => {
+// escopo: "geral" (empresa toda, só dono/admin) ou "meu" (só as vendas de quem está logado).
+// O servidor decide: colaborador sempre recebe só as dele, mesmo que peça "geral".
+export const gerarRelatorioGanhos = async (mes, ano, escopo = "geral") => {
   const token = localStorage.getItem("token");
   if (!token) throw new Error("Usuário não autenticado");
 
-  const url = `${BASE_URL}/api/relatorio/ganhos?mes=${mes}&ano=${ano}`;
+  const url = `${BASE_URL}/api/relatorio/ganhos?mes=${mes}&ano=${ano}&escopo=${encodeURIComponent(escopo)}`;
 
   try {
     const response = await fetch(url, {
@@ -297,12 +333,18 @@ const gerarPDFComDados = (dados) => {
           table { width: 100%; border-collapse: collapse; margin-top: 20px; }
           th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
           th { background-color: #f2f2f2; }
+          tr.venda-linha td { border-bottom: none; padding-bottom: 4px; font-weight: 600; }
+          tr.venda-itens td { padding: 0 10px 10px; font-size: 12px; color: #555; }
+          tr.venda-itens .item-linha { display: flex; justify-content: space-between; max-width: 340px; padding: 1px 0; }
+          tr.venda-itens em { color: #888; font-style: normal; }
+          tr { page-break-inside: avoid; }
           .total { text-align: right; font-weight: bold; margin-top: 20px; font-size: 16px; }
         </style>
       </head>
       <body>
         <h1>${escapeHtml(dados.empresa_nome)}</h1>
         <h2>Relatório de Ganhos - ${String(Number(dados.mes)).padStart(2, '0')}/${Number(dados.ano)}</h2>
+        ${dados.escopo === 'meu' && dados.colaborador_nome ? `<h3 style="text-align: center; font-weight: normal;">Colaborador: ${escapeHtml(dados.colaborador_nome)}</h3>` : ''}
         
         ${dados.vendas.length === 0 ? 
           '<p style="text-align: center;">Nenhuma venda encontrada para o período.</p>' :
@@ -319,17 +361,29 @@ const gerarPDFComDados = (dados) => {
               </thead>
               <tbody>
                 ${dados.vendas.map(v => `
-                  <tr>
+                  <tr class="venda-linha">
                     <td>${escapeHtml(v.numero)}</td>
                     <td>${escapeHtml(v.data)}</td>
                     <td>${escapeHtml(v.cliente)}</td>
                     <td>${escapeHtml(v.colaborador)}</td>
                     <td style="text-align: right;">R$ ${Number(v.valor).toFixed(2)}</td>
                   </tr>
+                  ${Array.isArray(v.itens) && v.itens.length > 0 ? `
+                  <tr class="venda-itens">
+                    <td></td>
+                    <td colspan="4">
+                      ${v.itens.map(i => `
+                        <div class="item-linha">
+                          <span>${Number(i.quantidade)}&times; ${escapeHtml(i.nome)}${i.tipo === 'produto' ? ' <em>(produto)</em>' : ''}</span>
+                          <span>R$ ${Number(i.valor).toFixed(2)}</span>
+                        </div>
+                      `).join('')}
+                    </td>
+                  </tr>` : ''}
                 `).join('')}
               </tbody>
             </table>
-            <div class="total">Total Geral: R$ ${Number(dados.total_geral).toFixed(2)}</div>
+            <div class="total">${dados.escopo === 'meu' ? 'Total' : 'Total Geral'}: R$ ${Number(dados.total_geral).toFixed(2)}</div>
           `
         }
       </body>

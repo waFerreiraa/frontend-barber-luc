@@ -9,8 +9,8 @@
   --border-color: #444;
   --input-bg-color: #333;
   --button-text-color: #1a1a1a;
-  --button-hover-color: #c09b2d;
-  --cor-primaria: #ff9800;
+  --button-hover-color: #b08d52;
+  --cor-primaria: #c9a66b; /* dourado envelhecido */
   --cor-secundaria: #222222;
 }
 
@@ -22,8 +22,8 @@ body.theme-barbearia {
   --border-color: #444;
   --input-bg-color: #333;
   --button-text-color: #1a1a1a;
-  --button-hover-color: #c09b2d;
-  --cor-primaria: #ff9800;
+  --button-hover-color: #b08d52;
+  --cor-primaria: #c9a66b; /* dourado envelhecido */
   --cor-secundaria: #222222;
 }
 
@@ -50,6 +50,11 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+}
+
+/* Botões e campos não herdam a fonte do site sozinhos: sem isso aparecem em Arial */
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 body {

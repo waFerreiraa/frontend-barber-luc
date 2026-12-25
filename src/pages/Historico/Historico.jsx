@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useMemo, useContext } from "react";
+import React, { useState, useEffect, useMemo, useContext, useRef } from "react";
 import { fetchHistorico, excluirVendaCliente } from "../../services/api";
 import { toast } from 'react-toastify';
-import { FaTrash, FaCreditCard, FaMoneyBillWave, FaQrcode } from 'react-icons/fa';
+import { FaTrash, FaCreditCard, FaMoneyBillWave, FaQrcode, FaUser, FaRegClock, FaReceipt, FaTimes, FaChevronDown } from 'react-icons/fa';
 import Logo from "../../assets/penteado.png";
 import Cabelo from "../../assets/mulher.png";
-import Lucao from "../../assets/LucaoLogo.png";
 import "../RegistrarVenda/RegistrarVenda.css";
 import "./Historico.css";
 import { ThemeContext } from "../../contexts/ThemeContext";
+import { lerDataVenda } from "../../utils/dataVenda";
 import { PERIODOS, filtrarPorPeriodo, descreverIntervalo } from "../../utils/periodo";
 import { formatarMoeda } from "../../utils/comissao";
 
@@ -20,6 +20,8 @@ const Historico = ({ usuario }) => {
   const [expandedDate, setExpandedDate] = useState(null);
   const [vendaParaExcluir, setVendaParaExcluir] = useState(null); // venda selecionada para exclusão
   const [modalAberto, setModalAberto] = useState(false);
+  const [vendaDoRecibo, setVendaDoRecibo] = useState(null); // venda aberta no recibo
+  const fecharReciboRef = useRef(null);
   const [filtroPeriodo, setFiltroPeriodo] = useState('mes'); // 'dia', 'semana', 'mes'
 
   useEffect(() => {
@@ -36,6 +38,17 @@ const Historico = ({ usuario }) => {
     getHistorico();
   }, []);
 
+  // Fecha o recibo com Esc e leva o foco para o botão de fechar ao abrir
+  useEffect(() => {
+    if (!vendaDoRecibo) return undefined;
+    fecharReciboRef.current?.focus();
+    const aoTeclar = (e) => {
+      if (e.key === "Escape") setVendaDoRecibo(null);
+    };
+    document.addEventListener("keydown", aoTeclar);
+    return () => document.removeEventListener("keydown", aoTeclar);
+  }, [vendaDoRecibo]);
+
   const toggleDateDetails = (date) => {
     setExpandedDate(expandedDate === date ? null : date);
   };
@@ -48,12 +61,20 @@ const Historico = ({ usuario }) => {
   };
 
   const formatHora = (data) => {
-    return new Date(data).toLocaleTimeString("pt-BR", {
+    return lerDataVenda(data).toLocaleTimeString("pt-BR", {
       hour: "2-digit",
       minute: "2-digit",
-      timeZone: "America/Sao_Paulo",
     });
   };
+
+  const formatDataHora = (data) =>
+    lerDataVenda(data).toLocaleString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
   // Helper para ícone e texto do método de pagamento
   const getPaymentMethodInfo = (paymentMethod) => {
@@ -105,35 +126,41 @@ const Historico = ({ usuario }) => {
 
   // Agrupa as vendas filtradas por dia
   const vendasPorDia = vendasFiltradas.reduce((acc, venda) => {
-    const dataStr = new Date(venda.data_venda).toLocaleDateString("pt-BR", {
-      timeZone: "America/Sao_Paulo",
-    });
+    const dataStr = lerDataVenda(venda.data_venda).toLocaleDateString("pt-BR");
     if (!acc[dataStr]) acc[dataStr] = [];
     acc[dataStr].push(venda);
     return acc;
   }, {});
 
+  // No computador há espaço de sobra: o dia mais recente já abre mostrando as vendas.
+  const primeiroDia = Object.keys(vendasPorDia)[0];
+  useEffect(() => {
+    if (loading || !primeiroDia) return;
+    if (!window.matchMedia?.("(min-width: 1100px)").matches) return;
+    setExpandedDate((atual) => atual ?? primeiroDia);
+  }, [loading, primeiroDia]);
+
   const headerLogo = isSalao ? Cabelo : Logo;
 
   return (
-    <div className="rv-container"> {/* Mantém o container principal do RegistrarVenda */}
+    <div className="rv-container historico-pagina"> {/* Mantém o container principal do RegistrarVenda */}
       <header className="rv-header" role="banner"> {/* Usa o header do RegistrarVenda */}
         <div className="rv-header-text"> {/* Usa o texto do header do RegistrarVenda */}
           {usuario?.configuracoes?.nome_exibicao || (isSalao ? "Salão de Beleza" : "Barbearia Lucão")}
+          {/* Frase de apoio: só aparece no computador */}
+          <span className="rv-header-sub">Histórico de vendas · {descreverIntervalo(filtroPeriodo)}</span>
         </div>
         <div className="rv-header-logo">
-          <img src={headerLogo} alt="" aria-hidden="true" />
+          {usuario?.configuracoes?.logo_url ? (
+            <img className="rv-header-logo-empresa" src={usuario.configuracoes.logo_url} alt="" aria-hidden="true" />
+          ) : (
+            <img src={headerLogo} alt="" aria-hidden="true" />
+          )}
         </div>
       </header>
 
       <main className="rv-main-card" role="main"> {/* Usa o main card do RegistrarVenda */}
-        <div className="rv-top-visuals" aria-hidden="true"> {/* Usa os visuais do topo do RegistrarVenda */}
-          <div className="rv-central-logo"> {/* Usa o logo central do RegistrarVenda */}
-            <img src={usuario?.configuracoes?.logo_url || Lucao} alt="" />
-          </div>
-        </div>
-
-        <h2 style={{ textAlign: 'center' }}>Histórico de Vendas</h2>
+        <h2 className="historico-titulo" style={{ textAlign: 'center' }}>Histórico de Vendas</h2>
 
         {loading && (
           <div className="historico-skeleton" role="status" aria-label="Carregando histórico">
@@ -143,6 +170,7 @@ const Historico = ({ usuario }) => {
           </div>
         )}
 
+        <div className="historico-barra">
         <div className="historico-filtros" role="group" aria-label="Período">
           {PERIODOS.map((periodo) => (
             <button
@@ -170,6 +198,7 @@ const Historico = ({ usuario }) => {
             </div>
           </section>
         )}
+        </div>
 
         {!loading &&
           (Object.keys(vendasPorDia).length === 0 ? (
@@ -210,7 +239,11 @@ const Historico = ({ usuario }) => {
                         </div>
                       </div>
                       <div className="historico-total">
+                        <span className="historico-dia-contagem">
+                          {vendasDoDia.length} {vendasDoDia.length === 1 ? "venda" : "vendas"}
+                        </span>
                         <strong>{formatCurrency(totalDoDia)}</strong>
+                        <FaChevronDown className="historico-chevron" aria-hidden="true" />
                       </div>
                     </div>
 
@@ -229,8 +262,8 @@ const Historico = ({ usuario }) => {
                                   key={colab}
                                   className="historico-item-detail"
                                 >
-                                  <strong>
-                                    👤 {colab} — 💰 {formatCurrency(totalColab)}
+                                  <strong className="historico-colab-linha">
+                                    <FaUser aria-hidden="true" /> {colab} — {formatCurrency(totalColab)}
                                   </strong>
                                   <ul>
                                     {vendasDoColab.map((venda) => {
@@ -238,7 +271,7 @@ const Historico = ({ usuario }) => {
                                       return (
                                         <li key={venda.id} className="historico-venda-individual">
                                           <div className="historico-venda-linha-superior">
-                                            <span className="historico-venda-horario">🕒 {formatHora(venda.data_venda)}</span>
+                                            <span className="historico-venda-horario"><FaRegClock aria-hidden="true" /> {formatHora(venda.data_venda)}</span>
                                             <span className="historico-venda-cliente-nome">{venda.cliente_nome || "Cliente não informado"}</span>
                                           </div>
                                           <div className="historico-venda-linha-inferior">
@@ -251,15 +284,32 @@ const Historico = ({ usuario }) => {
                                               )}
                                               <strong className="historico-venda-valor">{formatCurrency(venda.valor_total || 0)}</strong>
                                             </div>
-                                            <button
-                                              className="historico-delete-button"
-                                              onClick={(e) => {
-                                                e.stopPropagation(); // Previne que o card do dia feche
-                                                abrirModalExclusao(venda);
-                                              }}
-                                            >
-                                              <FaTrash />
-                                            </button>
+                                            <div className="historico-venda-acoes">
+                                              <button
+                                                type="button"
+                                                className="historico-recibo-button"
+                                                aria-label={`Ver recibo da venda de ${venda.cliente_nome || "cliente não informado"}`}
+                                                title="Ver recibo"
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                  setVendaDoRecibo(venda);
+                                                }}
+                                              >
+                                                <FaReceipt aria-hidden="true" />
+                                              </button>
+                                              <button
+                                                type="button"
+                                                className="historico-delete-button"
+                                                aria-label="Excluir venda"
+                                                title="Excluir venda"
+                                                onClick={(e) => {
+                                                  e.stopPropagation(); // Previne que o card do dia feche
+                                                  abrirModalExclusao(venda);
+                                                }}
+                                              >
+                                                <FaTrash aria-hidden="true" />
+                                              </button>
+                                            </div>
                                           </div>
                                         </li>
                                       );
@@ -277,6 +327,81 @@ const Historico = ({ usuario }) => {
               })}
             </ul>
           ))}
+
+        {/* Recibo da venda: o que foi feito e vendido */}
+        {vendaDoRecibo && (() => {
+          const linhas = vendaDoRecibo.itens || [];
+          const servicos = linhas.filter((l) => l.tipo === "servico");
+          const produtos = linhas.filter((l) => l.tipo === "produto");
+          const pagamento = getPaymentMethodInfo(vendaDoRecibo.forma_pagamento);
+          const renderLinhas = (lista) => (
+            <ul className="recibo-linhas">
+              {lista.map((l, i) => (
+                <li key={`${l.tipo}-${i}`} className="recibo-linha">
+                  <span className="recibo-linha-qtd">{l.quantidade}×</span>
+                  <span className="recibo-linha-nome">{l.nome}</span>
+                  <span className="recibo-linha-valor">{formatCurrency(l.valor)}</span>
+                </li>
+              ))}
+            </ul>
+          );
+          return (
+            <div
+              className="historico-modal-overlay"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setVendaDoRecibo(null);
+              }}
+            >
+              <div className="historico-modal recibo-modal" role="dialog" aria-modal="true" aria-labelledby="recibo-titulo">
+                <div className="recibo-topo">
+                  <h3 id="recibo-titulo">Recibo da venda</h3>
+                  <button
+                    type="button"
+                    ref={fecharReciboRef}
+                    className="recibo-fechar"
+                    aria-label="Fechar recibo"
+                    onClick={() => setVendaDoRecibo(null)}
+                  >
+                    <FaTimes aria-hidden="true" />
+                  </button>
+                </div>
+
+                <dl className="recibo-cabecalho">
+                  <div><dt>Cliente</dt><dd>{vendaDoRecibo.cliente_nome || "Não informado"}</dd></div>
+                  <div><dt>Data</dt><dd>{formatDataHora(vendaDoRecibo.data_venda)}</dd></div>
+                  <div><dt>Atendido por</dt><dd>{vendaDoRecibo.usuario_nome || "Colaborador"}</dd></div>
+                  {pagamento && <div><dt>Pagamento</dt><dd>{pagamento.text}</dd></div>}
+                </dl>
+
+                {linhas.length === 0 ? (
+                  <p className="recibo-vazio">
+                    Esta venda não tem o detalhamento dos itens guardado.
+                  </p>
+                ) : (
+                  <>
+                    {servicos.length > 0 && (
+                      <section className="recibo-secao">
+                        <h4>Serviços</h4>
+                        {renderLinhas(servicos)}
+                      </section>
+                    )}
+                    {produtos.length > 0 && (
+                      <section className="recibo-secao">
+                        <h4>Produtos</h4>
+                        {renderLinhas(produtos)}
+                      </section>
+                    )}
+                  </>
+                )}
+
+                <div className="recibo-total">
+                  <span>Total</span>
+                  <strong>{formatCurrency(vendaDoRecibo.valor_total || 0)}</strong>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Modal de confirmação */}
         {modalAberto && (

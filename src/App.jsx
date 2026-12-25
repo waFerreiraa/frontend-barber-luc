@@ -60,6 +60,18 @@ function App() {
     }
   }, [user]);
 
+  // Título da aba e ícone (favicon) acompanham a empresa logada; sem logo/nome, volta ao padrão do index.html
+  useEffect(() => {
+    const logo = user?.configuracoes?.logo_url;
+    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((link) => {
+      if (!link.dataset.original) link.dataset.original = link.getAttribute('href');
+      link.setAttribute('href', logo || link.dataset.original);
+    });
+    const raiz = document.documentElement;
+    if (!raiz.dataset.tituloOriginal) raiz.dataset.tituloOriginal = document.title;
+    document.title = user?.configuracoes?.nome_exibicao || raiz.dataset.tituloOriginal;
+  }, [user]);
+
   // Função de logout
   const handleLogout = useCallback(() => {
     setUser(null);
@@ -150,7 +162,8 @@ function App() {
           <Route path="/dashboard" element={<Dashboard usuario={user} />} />
           <Route path="/registrar-venda" element={<RegistrarVenda usuario={user} />} />
           <Route path="/historico" element={<Historico usuario={user} />} />
-          <Route path="/gerenciar" element={<Gerenciar usuario={user} />} />
+          <Route path="/cadastros" element={<Gerenciar usuario={user} />} />
+          <Route path="/gerenciar" element={<Navigate to="/cadastros" replace />} />
           {(user.tipo_usuario === 'admin' || user.tipo_usuario === 'dono') && <Route path="/equipe" element={<Equipe usuario={user} />} />}
           <Route path="/agenda" element={<Agenda usuario={user} />} />
           <Route path="/configuracoes" element={<Configuracoes />} />

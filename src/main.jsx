@@ -4,6 +4,8 @@ import App from './App.jsx';
 import './index.css';
 import './mobile.css';
 import './animations.css';
+import './modoClaro.css';
+import './salao.css';
 import { BrowserRouter } from 'react-router-dom'; // Importa o BrowserRouter
 import { ThemeProvider } from './contexts/ThemeContext'; // Importa o ThemeProvider
 

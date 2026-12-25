@@ -194,7 +194,7 @@
 /* Tema específico de salão */
 .agenda-salao .agenda-main-card {
     background-color: #fff4f8;
-    color: #2f2a28;
+    color: var(--text-color);
     box-shadow: 0 16px 40px rgba(122,107,98,0.08);
 }
 .agenda-salao .agenda-header-text {
@@ -224,7 +224,7 @@ body.theme-salao .agenda-container {
 }
 body.theme-salao .agenda-main-card {
     background-color: #ffffff;
-    color: #2F2A28;
+    color: var(--text-color);
     box-shadow: 0 16px 40px rgba(122,107,98,0.12);
 }
 body.theme-salao .agenda-header-text { color: var(--cor-primaria, #d63384); }
@@ -482,6 +482,11 @@ body.theme-salao .agenda-main-card h3 {
     color: #fff;
 }
 
+.agenda-titulo-pc,
+.agenda-resumo-dia,
+.agenda-dia-contagem,
+.calendario-hoje { display: none; }
+
 /* Tema salão para os cards */
 body.theme-salao .agenda-card {
     background-color: #fff;
@@ -578,4 +583,95 @@ body.theme-salao .agenda-icon-btn.excluir:hover {
 /* Hora em tom da paleta, sem competir com o resto */
 body.theme-salao .agenda-card-hora {
     color: var(--cor-primaria, #d63384);
+}
+
+/* Computador (padrão "Calendário"): título, calendário com resumo à esquerda e o dia em linhas à direita.
+   Espaços em múltiplos de 8px. O celular não muda. */
+@media (min-width: 1100px) {
+    .agenda-container { align-items: stretch; min-height: 0; background: none; }
+
+    body .agenda-main-card,
+    body.theme-salao .agenda-main-card {
+        width: 100%;
+        max-width: 80rem;
+        box-sizing: border-box;
+        margin: 0 auto;
+        padding: 24px 0 48px;
+        background: none;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    /* Topo: título e frase à esquerda; botão e logo à direita */
+    .agenda-top { flex-wrap: nowrap; gap: 16px; margin-bottom: 24px; }
+    .agenda-titulo-pc { display: block; flex: 1 1 auto; min-width: 0; }
+    .agenda-titulo-pc h1 { margin: 0; font-size: 2rem; font-weight: 600; line-height: 1.2; }
+    .agenda-titulo-pc p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.65; }
+    .agenda-novo-btn { order: 2; min-height: 44px; padding: 0 24px; }
+    .agenda-top .agenda-central-logo { order: 3; margin: 0; }
+    .agenda-top .agenda-central-logo img { width: 64px; height: 64px; }
+
+    .agenda-layout { grid-template-columns: minmax(320px, 360px) minmax(0, 1fr); gap: 24px; }
+    .agenda-coluna-calendario { position: sticky; top: 24px; display: grid; gap: 24px; }
+
+    .calendario { padding: 24px; border-radius: 18px; }
+    .calendario-header { margin-bottom: 16px; gap: 8px; }
+    .calendario-titulo { order: 1; flex: 1 1 auto; text-align: left; font-size: 1.05rem; }
+    .calendario .calendario-hoje { order: 2; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-color); border-radius: 12px; background: transparent; color: var(--text-color); font: inherit; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+    .calendario-hoje:hover { border-color: var(--cor-primaria); color: var(--cor-primaria); }
+    .calendario-nav:first-child { order: 3; }
+    .calendario-nav:nth-child(3) { order: 4; }
+    .calendario-nav { min-width: 44px; min-height: 44px; }
+
+    .agenda-resumo-dia { display: block; padding: 24px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--surface-color); }
+    .agenda-resumo-dia h4 { margin: 0 0 16px; font-size: 0.95rem; font-weight: 500; opacity: 0.8; }
+    .agenda-resumo-dia ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .agenda-resumo-dia li { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .agenda-resumo-dia li strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+    body .agenda-resumo-dia .agenda-resumo-ponto { width: 8px; height: 8px; padding: 0; border-radius: 50%; background-color: currentColor; }
+    .agenda-resumo-legenda { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--border-color); font-size: 0.8rem; opacity: 0.65; }
+    .agenda-resumo-marcador { width: 5px; height: 5px; border-radius: 50%; background: var(--cor-primaria, #d63384); }
+
+    /* O dia: painel com cabeçalho e linhas separadas por traços finos */
+    .agenda-coluna-lista { padding: 24px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--surface-color); min-height: 320px; }
+    .agenda-dia-cabecalho { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+    .agenda-dia-titulo { margin: 0 !important; font-size: 1.25rem; text-transform: none; }
+    .agenda-dia-titulo::first-letter { text-transform: uppercase; }
+    .agenda-dia-contagem { display: inline; font-size: 0.9rem; opacity: 0.65; white-space: nowrap; }
+
+    .agenda-info { margin: 0; padding: 48px 0; text-align: center; font-style: normal; }
+
+    .agenda-list { display: flex; flex-direction: column; gap: 0; }
+    .agenda-card,
+    body.theme-salao .agenda-card {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 24px;
+        padding: 16px 8px;
+        margin: 0 -8px;
+        border: none;
+        border-bottom: 1px solid var(--border-color);
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+    .agenda-card:last-child { border-bottom: none; }
+    .agenda-card:hover { background: color-mix(in srgb, var(--text-color) 4%, transparent); }
+    .agenda-salao .agenda-card { grid-template-columns: 128px minmax(0, 1fr) auto; }
+
+    .agenda-card-hora { min-width: 0; font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .agenda-card-cliente { font-size: 1rem; }
+    .agenda-card-lateral { flex-direction: column; align-items: flex-end; justify-content: center; gap: 8px; }
+    .agenda-status { min-width: 104px; text-align: center; padding: 4px 8px; }
+    .calendario { padding: 24px; }
+    .agenda-card-actions { gap: 8px; }
+    .agenda-icon-btn { width: 44px; height: 44px; border-radius: 12px; background: transparent; border: 1px solid var(--border-color); }
+}
+
+@media (min-width: 1400px) {
+    .agenda-layout { grid-template-columns: minmax(360px, 400px) minmax(0, 1fr); }
+    .agenda-card-lateral { flex-direction: row; justify-content: flex-end; gap: 16px; }
+    .agenda-salao .agenda-card { grid-template-columns: 176px minmax(0, 1fr) auto; }
 }

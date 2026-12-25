@@ -109,6 +109,8 @@
     background-color: #fff;
 }
 
+.calendario-hoje { display: none; }
+
 /* Tema salão */
 body.theme-salao .calendario {
     background-color: #fff;
@@ -134,6 +136,10 @@ body.theme-salao .calendario-celula:not(.vazia):hover {
 
 body.theme-salao .calendario-celula.hoje .calendario-numero {
     color: var(--cor-primaria, #d63384);
+}
+
+body.theme-salao .calendario-celula.selecionado .calendario-numero {
+    color: #fff;
 }
 
 body.theme-salao .calendario-dia-semana {
