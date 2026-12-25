@@ -56,7 +56,7 @@ const Gerenciar = ({ usuario }) => {
     // Submenu do Cadastros: cada perfil só vê as partes que pode usar
     const [searchParams, setSearchParams] = useSearchParams();
     const ehDono = usuario?.tipo_usuario === 'dono';
-    const ehAdminOuDono = ehDono || usuario?.tipo_usuario === 'admin';
+    const ehAdmin = usuario?.tipo_usuario === 'admin';
     const abas = abasCadastrosDoPerfil(usuario?.tipo_usuario);
     const abaPedida = searchParams.get('aba');
     const aba = abas.some((a) => a.id === abaPedida) ? abaPedida : abas[0].id;
@@ -245,7 +245,7 @@ const Gerenciar = ({ usuario }) => {
             )}
 
             <div className="grid-container">
-                {/* Formulário de criação de usuário (apenas para 'dono') */}
+                {/* Criar empresa nova com o primeiro administrador (só o dono) */}
                 {aba === 'empresa' && ehDono && (
                     <Card className="gerenciar-card">
                         <h3>Criar Nova Empresa e Admin</h3>
@@ -296,8 +296,8 @@ const Gerenciar = ({ usuario }) => {
                     </Card>
                 )}
 
-                {/* Formulário de criação de colaborador (para 'admin' e 'dono') */}
-                {aba === 'colaboradores' && ehAdminOuDono && (
+                {/* Formulário de criação de colaborador (administrador) */}
+                {aba === 'colaboradores' && ehAdmin && (
                     <Card className="gerenciar-card">
                         <h3>Adicionar Novo Colaborador</h3>
                         <form onSubmit={handleCreateCollaborator}>
@@ -359,7 +359,7 @@ const Gerenciar = ({ usuario }) => {
                     </Card>
                 )}
 
-                {aba === 'colaboradores' && ehAdminOuDono && (
+                {aba === 'colaboradores' && ehAdmin && (
                     <Card className="gerenciar-card">
                         <h4>Quem já está na equipe</h4>
                         <p className="cadastros-dica">
@@ -368,8 +368,8 @@ const Gerenciar = ({ usuario }) => {
                     </Card>
                 )}
 
-                {/* Card de Serviços, visível para admin e dono */}
-                {aba === 'servicos' && ehAdminOuDono && (
+                {/* Card de Serviços: o administrador da empresa cadastra */}
+                {aba === 'servicos' && ehAdmin && (
                     <Card className="gerenciar-card">
                         <h3>Adicionar Novo Serviço</h3>
                         <form onSubmit={handleAddServico}>
@@ -425,8 +425,8 @@ const Gerenciar = ({ usuario }) => {
             </Card>
                 )}
 
-            {/* Vitrine de produtos com estoque: só o dono cadastra */}
-            {aba === 'produtos' && ehDono && <ProdutosCard />}
+            {/* Vitrine de produtos com estoque: o administrador da empresa cadastra */}
+            {aba === 'produtos' && ehAdmin && <ProdutosCard />}
             </div>
         </>
     );

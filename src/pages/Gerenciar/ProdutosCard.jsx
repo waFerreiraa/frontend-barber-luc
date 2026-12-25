@@ -10,7 +10,7 @@ const FORM_VAZIO = { nome: "", preco: "", quantidade: "" };
 const formatarReais = (valor) =>
   Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-// Vitrine da empresa: só o dono cadastra produtos e acerta o estoque.
+// Vitrine da empresa: o administrador cadastra produtos e acerta o estoque.
 const ProdutosCard = () => {
   const [produtos, setProdutos] = useState([]);
   const [novo, setNovo] = useState(FORM_VAZIO);

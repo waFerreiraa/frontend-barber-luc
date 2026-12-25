@@ -164,7 +164,7 @@ function App() {
           <Route path="/historico" element={<Historico usuario={user} />} />
           <Route path="/cadastros" element={<Gerenciar usuario={user} />} />
           <Route path="/gerenciar" element={<Navigate to="/cadastros" replace />} />
-          {(user.tipo_usuario === 'admin' || user.tipo_usuario === 'dono') && <Route path="/equipe" element={<Equipe usuario={user} />} />}
+          {user.tipo_usuario === 'admin' && <Route path="/equipe" element={<Equipe usuario={user} />} />}
           <Route path="/agenda" element={<Agenda usuario={user} />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
           {/* Rota de Admin, acessível apenas ao dono */}
