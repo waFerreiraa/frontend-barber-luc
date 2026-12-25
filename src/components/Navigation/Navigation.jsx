@@ -39,6 +39,7 @@ const Navigation = ({ isNavOpen, setIsNavOpen, onLogout, usuario }) => {
 
   const isAdmin = usuario?.tipo_usuario === "admin" || usuario?.tipo_usuario === "dono";
   const isDono = usuario?.tipo_usuario === "dono";
+  const isAdminDaEmpresa = usuario?.tipo_usuario === "admin";
 
   const nomeEmpresa =
     usuario?.configuracoes?.nome_exibicao || (tema === "salao" ? "Salão de Beleza" : "Barbearia");
@@ -113,7 +114,7 @@ const Navigation = ({ isNavOpen, setIsNavOpen, onLogout, usuario }) => {
           <>
             <p className="sidebar-section-title">Gestão</p>
             <ul className="main-nav-list">
-              <Item to="/equipe" icone={<LuUsers />}>Equipe</Item>
+              {isAdminDaEmpresa && <Item to="/equipe" icone={<LuUsers />}>Equipe</Item>}
               <li>
                 <button
                   type="button"
